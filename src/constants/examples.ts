@@ -13,6 +13,7 @@ export type Hookup = { lead: string; color: string; to: string };
 export type Example = {
   id: string;
   short: string;
+  found: string;
   title: string;
   board: string;
   hookup: Hookup[];
@@ -61,6 +62,7 @@ const GROUND: Hookup = { lead: "GND", color: LEAD.GND, to: "a ground pin" };
 export const EXAMPLES: Example[] = [
   {
     id: "esp32-wifi",
+    found: "The 3.3 V rail browns out every time the radio transmits.",
     short: "ESP32 resets on Wi-Fi",
     title: "My ESP32 resets every time it connects to Wi-Fi.",
     board: "An ESP32 dev board that reads a sensor, then joins Wi-Fi to send it. It never gets as far as sending.",
@@ -106,6 +108,7 @@ export const EXAMPLES: Example[] = [
   },
   {
     id: "pi-heater",
+    found: "The heater starves the Pi's 5 V supply, and the SD card gives out.",
     short: "Raspberry Pi dies overnight",
     title: "My Raspberry Pi weather station dies overnight.",
     board: "A Raspberry Pi logs temperature and humidity. When it gets damp, it switches on a small heater that shares the Pi's power supply.",
@@ -150,6 +153,7 @@ export const EXAMPLES: Example[] = [
   },
   {
     id: "robot-motors",
+    found: "The motors' start-up surge pulls the Arduino's 5 V down for 6 ms.",
     short: "Robot resets when motors start",
     title: "My robot's Arduino resets every time the motors start.",
     board: "An Arduino drives two motors. The motors and the Arduino share one battery.",
@@ -195,6 +199,7 @@ export const EXAMPLES: Example[] = [
   },
   {
     id: "i2c-hang",
+    found: "Power was fine. A sensor is holding the I2C bus.",
     short: "Board freezes, no error",
     title: "My board freezes after a few hours. No error, no reset, nothing.",
     board: "A sensor logger reads a temperature sensor over I2C, blinks an LED every loop, and prints a line. After about three hours it just stops.",
@@ -244,6 +249,7 @@ export const EXAMPLES: Example[] = [
   },
   {
     id: "battery-drain",
+    found: "An error path leaves the sensor on, so the board never sleeps.",
     short: "Battery flat in days",
     title: "It should run for months on a battery. It's flat in under two weeks.",
     board: "A battery sensor node wakes every 10 seconds, switches its sensor on, takes a reading, switches it off and sleeps.",

@@ -48,8 +48,8 @@ import { PRODUCTS, PRODUCT_IDS, type ProductId } from "@/constants/products";
 import { STRYGONIA_EMAIL } from "@/config/env";
 import { submitForm } from "@/lib/forms";
 import { HONEYPOT } from "@/components/Honeypot";
-import { ExamplesPage } from "@/components/ExamplesPage";
-import { CostCompare, Faq, HowItWorks, OrderCTA, Reassurance } from "@/components/Sales";
+import { ExamplesPage, ExamplesTeaser } from "@/components/ExamplesPage";
+import { CostCompare, Faq, HowItWorks, OrderCTA, Reassurance, StickyOrderBar } from "@/components/Sales";
 import { FoundersEdition } from "@/components/FoundersEdition";
 import { useFounders } from "@/lib/founders";
 import { useSmoothScroll, scrollToTop, scrollToId } from "@/lib/useSmoothScroll";
@@ -1633,6 +1633,9 @@ type Page = "home" | "purchase" | "case" | "contact" | "examples" | "specs" | "d
 
 const SITE = "https://www.strygonia.com";
 
+// Pages that keep an order button at hand once the hero has scrolled away.
+const STICKY_ORDER_PAGES = new Set<string>(["home", "blackbox", "examples", "specs", "downloads"]);
+
 const PATHS: Record<Page, string> = {
   home: "/",
   blackbox: "/products/blackbox",
@@ -1741,6 +1744,11 @@ export default function App() {
   const goSpecs = () => go("specs");
   const goDownloads = () => go("downloads");
   const goExamples = () => go("examples");
+  // Open the Examples page at one example.
+  const goExample = (id: string) => {
+    go("examples");
+    setTimeout(() => scrollToId(id), 120);
+  };
   const goCareers = () => go("careers");
   const goLegal = (p: "privacy" | "terms" | "accessibility" | "returns") => go(p);
   const goProduct = (id: ProductId) => go(id);
@@ -1782,6 +1790,7 @@ export default function App() {
           <Hero onHow={() => goSection("how")} onBuy={() => buyBlackBox()} />
           <ToolMarquee />
           <HowItWorks onOrder={() => buyBlackBox()} onExamples={goExamples} />
+          <ExamplesTeaser onExample={goExample} onAll={goExamples} onOrder={() => buyBlackBox()} onContact={goContact} />
           <Products onProduct={goProduct} onReserve={() => buyBlackBox()} onCase={goCase} />
           <CostCompare onOrder={() => buyBlackBox()} />
           <div className="ark-dark">
@@ -1833,6 +1842,13 @@ export default function App() {
         onCase={goCase}
         onSection={goSection}
       />
+      {STICKY_ORDER_PAGES.has(page) && (
+        <>
+          {/* Room for the order bar, so it never covers the end of the footer. */}
+          <div aria-hidden style={{ height: 72 }} />
+          <StickyOrderBar onOrder={() => buyBlackBox()} />
+        </>
+      )}
       <CookieBanner onPrivacy={() => goLegal("privacy")} />
     </div>
   );

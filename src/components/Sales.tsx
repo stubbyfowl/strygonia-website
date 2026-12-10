@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ArrowRight, Check, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CATALOG, CASE_WITH_BLACKBOX_PRICE, usd } from "@/constants/catalog";
@@ -32,6 +32,43 @@ export function OrderCTA({ onOrder, children, className = "mt-12" }: { onOrder: 
         {children}
       </div>
       <Reassurance className="mt-4" />
+    </div>
+  );
+}
+
+/* Once the hero's order button has scrolled away, a slim bar keeps one at hand. */
+export function StickyOrderBar({ onOrder }: { onOrder: () => void }) {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShow(window.scrollY > 700);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return (
+    <div
+      role="region"
+      aria-label="Order BlackBox"
+      aria-hidden={!show}
+      className="fixed inset-x-0 bottom-0 z-40 transition-transform duration-300"
+      style={{
+        transform: show ? "none" : "translateY(110%)",
+        background: "rgba(12,12,12,0.9)",
+        backdropFilter: "blur(14px)",
+        WebkitBackdropFilter: "blur(14px)",
+        borderTop: "1px solid var(--ark-line)",
+        paddingBottom: "env(safe-area-inset-bottom)",
+      }}
+    >
+      <div className="max-w-6xl mx-auto px-5 py-3 flex items-center justify-between gap-4">
+        <p style={{ fontFamily: BODY, lineHeight: 1.3 }}>
+          <span style={{ fontWeight: 700, color: "var(--ark-ink)" }}>BlackBox, {usd(CATALOG.blackbox.price)}</span>
+          <span className="block sm:inline sm:ml-3" style={{ fontSize: "0.85rem", color: "var(--ark-ink-dim)" }}>Free shipping in the US</span>
+        </p>
+        <Button onClick={onOrder} tabIndex={show ? 0 : -1}>
+          Order now <ArrowRight size={15} />
+        </Button>
+      </div>
     </div>
   );
 }

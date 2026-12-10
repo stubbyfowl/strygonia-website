@@ -61,6 +61,59 @@ function ExampleSection({ example, index, onOrder }: { example: Example; index: 
   );
 }
 
+/* Homepage teaser: each failure in one line, and what BlackBox found. Opens that recording. */
+export function ExamplesTeaser({ onExample, onAll, onOrder, onContact }: { onExample: (id: string) => void; onAll: () => void; onOrder: () => void; onContact: () => void }) {
+  return (
+    <section id="examples" className="relative py-24 lg:py-28 px-6" style={{ background: "var(--ark-bg)", borderTop: "1px solid var(--ark-line-soft)" }}>
+      <div className="max-w-6xl mx-auto">
+        <h2 className="ark-heading max-w-3xl">See it catch real bugs.</h2>
+        <p className="mt-5 max-w-2xl" style={{ fontFamily: BODY, fontSize: "1.08rem", color: "var(--ark-ink-dim)", lineHeight: 1.75 }}>
+          Five common ways boards fail. Each one is a recording you can rewind yourself, with the fix at the end.
+        </p>
+        <ul className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {EXAMPLES.map((ex) => (
+            <li key={ex.id}>
+              <a
+                href={`/examples#${ex.id}`}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                  e.preventDefault();
+                  onExample(ex.id);
+                }}
+                className="ark-focus group flex h-full flex-col rounded-xl p-6 transition-colors"
+                style={{ border: "1px solid var(--ark-line)", background: "var(--ark-panel)" }}
+              >
+                <span style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: "1.35rem", lineHeight: 1.2, color: "var(--ark-ink)" }}>“{ex.title}”</span>
+                <span className="mt-3 flex-1" style={{ fontFamily: BODY, fontSize: "0.95rem", color: "var(--ark-ink-dim)", lineHeight: 1.6 }}>{ex.found}</span>
+                <span className="mt-5 inline-flex items-center gap-1.5" style={{ fontFamily: BODY, fontSize: "0.9rem", fontWeight: 600, color: "#93c5fd" }}>
+                  Rewind it <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
+                </span>
+              </a>
+            </li>
+          ))}
+          <li>
+            <button
+              type="button"
+              onClick={onContact}
+              className="ark-focus group flex h-full w-full flex-col rounded-xl p-6 text-left"
+              style={{ border: "1px dashed var(--ark-line)" }}
+            >
+              <span style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: "1.35rem", lineHeight: 1.2, color: "var(--ark-ink)" }}>Chasing something else?</span>
+              <span className="mt-3 flex-1" style={{ fontFamily: BODY, fontSize: "0.95rem", color: "var(--ark-ink-dim)", lineHeight: 1.6 }}>Tell us what your board does. We'll say honestly whether BlackBox would catch it.</span>
+              <span className="mt-5 inline-flex items-center gap-1.5" style={{ fontFamily: BODY, fontSize: "0.9rem", fontWeight: 600, color: "#93c5fd" }}>
+                Ask us <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
+              </span>
+            </button>
+          </li>
+        </ul>
+        <OrderCTA onOrder={onOrder}>
+          <Button variant="light" size="lg" onClick={onAll}>All examples</Button>
+        </OrderCTA>
+      </div>
+    </section>
+  );
+}
+
 export function ExamplesPage({ onOrder, onContact }: { onOrder: () => void; onContact: () => void }) {
   const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   return (
