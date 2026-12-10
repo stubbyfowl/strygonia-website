@@ -1,4 +1,5 @@
 import { images } from "@/assets/images";
+import { CASE_WITH_BLACKBOX, FREE_US_SHIPPING_WITH_BLACKBOX } from "../../api/_offers.js";
 
 export type Sku = "blackbox" | "case-white" | "case-black";
 export type CaseColour = "white" | "black";
@@ -17,5 +18,9 @@ export const CATALOG: Record<Sku, { name: string; variant?: string; price: numbe
 };
 
 export const MAX_QTY = 10;
+
+/* The offers (api/_offers.js), in dollars for display. */
+export const CASE_WITH_BLACKBOX_PRICE = CASE_WITH_BLACKBOX / 100;
+export const FREE_US_SHIPPING = FREE_US_SHIPPING_WITH_BLACKBOX;
 
 export const usd = (dollars: number) => `$${Number.isInteger(dollars) ? dollars : dollars.toFixed(2)}`;

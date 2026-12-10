@@ -7,7 +7,7 @@ import { WaitlistForm } from "@/components/WaitlistForm";
 import { FoundersEdition } from "@/components/FoundersEdition";
 import { Button } from "@/components/ui/button";
 import { CaseColourPicker } from "@/components/CaseColourPicker";
-import { CATALOG, usd, type CaseColour } from "@/constants/catalog";
+import { CASE_WITH_BLACKBOX_PRICE, CATALOG, usd, type CaseColour } from "@/constants/catalog";
 import type { ProductSpec, SignalIcon } from "@/constants/products";
 import { images } from "@/assets/images";
 
@@ -240,7 +240,7 @@ export function ProductDescriptionPage({
 }) {
   const isBlackbox = product.id === "blackbox";
   const [caseColour, setCaseColour] = useState<CaseColour | null>(null);
-  const casePrice = CATALOG["case-black"].price;
+  const casePrice = CASE_WITH_BLACKBOX_PRICE;
   return (
     <main>
     <article>

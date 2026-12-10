@@ -15,7 +15,7 @@ Instagram: https://www.instagram.com/Strygonia/
 A hardware flight recorder for your bench.
 
 - Type: Hardware flight recorder
-- Price: $199
+- Price: $199, free shipping within the US
 - Founder's Edition: the first 10 BlackBox units sold. After those 10, BlackBox is sold as the standard edition at the same $199.
 - Status: In stock (V1, Rev C board)
 - Buy: https://www.strygonia.com/purchase

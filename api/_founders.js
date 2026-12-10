@@ -21,8 +21,11 @@ export function describeOrder(metadata, numbers = []) {
     const n = Number(metadata[key] ?? 0);
     if (n > 0) parts.push(times(n, label));
   }
+  const discount = Number(metadata.discount_cents ?? 0);
+  if (discount > 0) parts.push(`Case with BlackBox (-$${(discount / 100).toFixed(2)})`);
   const shipping = Number(metadata.shipping_cents ?? 0);
   if (shipping > 0) parts.push(`Shipping ($${(shipping / 100).toFixed(2)})`);
+  else if (Number(metadata.postage_cents ?? 0) > 0) parts.push("Free US shipping");
   return parts.join(" + ");
 }
 

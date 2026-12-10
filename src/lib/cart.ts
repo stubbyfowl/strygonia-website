@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { CATALOG, MAX_QTY, type Sku } from "@/constants/catalog";
+import { bundleDiscount } from "../../api/_offers.js";
 
 export type CartLine = { sku: Sku; qty: number };
 
@@ -75,10 +76,13 @@ const subscribe = (fn: () => void) => {
 export function useCart() {
   const current = useSyncExternalStore(subscribe, () => lines);
   const subtotal = current.reduce((n, l) => n + l.qty * CATALOG[l.sku].price, 0);
+  const qty = Object.fromEntries(current.map((l) => [l.sku, l.qty]));
   return {
     lines: current,
+    qty,
     count: current.reduce((n, l) => n + l.qty, 0),
     subtotal,
+    discount: bundleDiscount(qty) / 100,
     has: (sku: Sku) => current.some((l) => l.sku === sku),
   };
 }

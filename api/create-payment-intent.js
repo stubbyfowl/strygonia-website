@@ -1,15 +1,20 @@
 import { stripe, describeOrder } from "./_founders.js";
 import { quoteShipping } from "./_shipping.js";
+import { PRICES, bundleDiscount, freeShipping, itemsTotal } from "./_offers.js";
 
-// The real prices, in cents. The browser only sends which items and how many; it never sets the amount.
-const PRICES = { blackbox: 19900, "case-white": 2500, "case-black": 2500 };
+// The browser only sends which items and how many; it never sets the amount.
 const MAX_QTY = 10;
 
-/* Subtotal plus USPS postage from Phoenix to the address (see _shipping.js), or null if we don't ship there. */
+/* Items, less the case-with-BlackBox discount, plus USPS postage from Phoenix (free in the US
+   with a BlackBox; see _offers.js). Null if we don't ship to the address. `postage` is what
+   the label costs us either way. */
 export function priceCart(qty, address) {
-  const subtotal = Object.entries(qty).reduce((sum, [sku, n]) => sum + PRICES[sku] * n, 0);
   const quote = quoteShipping(qty, address);
-  return quote && { subtotal, shipping: quote.cents, service: quote.service, amount: subtotal + quote.cents };
+  if (!quote) return null;
+  const items = itemsTotal(qty);
+  const discount = bundleDiscount(qty);
+  const shipping = freeShipping(qty, address) ? 0 : quote.cents;
+  return { items, discount, shipping, postage: quote.cents, service: quote.service, amount: items - discount + shipping };
 }
 
 /* Cart from the browser -> { sku: qty }, or null if anything about it is off. */
@@ -40,7 +45,7 @@ export default async function handler(req, res) {
   if (!priced) return res.status(400).json({ error: "We can't ship to that address. Check the country and ZIP or postal code, or email contact@strygonia.com." });
 
   try {
-    const { amount, shipping: shippingCents, service } = priced;
+    const { amount, shipping: shippingCents, service, discount, postage } = priced;
     // product=blackbox marks orders that include a BlackBox (the Founder's count only searches those);
     // case-only orders are product=case. The order is labelled with Founder's numbers once it's paid.
     const metadata = {
@@ -50,6 +55,8 @@ export default async function handler(req, res) {
       case_black_qty: String(qty["case-black"] ?? 0),
       shipping_cents: String(shippingCents),
       shipping_service: service,
+      postage_cents: String(postage),
+      discount_cents: String(discount),
     };
     const params = {
       amount,

@@ -83,24 +83,28 @@ for (const bad of [[], [{ sku: "blackbox", qty: 0 }], [{ sku: "blackbox", qty: 1
   assert.equal(parseItems(bad), null, `should reject ${JSON.stringify(bad)}`);
 }
 
-// Shipping: USPS postage from Phoenix. One BlackBox packs to 10 oz (16 oz row), a lone case to 5 oz (8 oz row).
+// Shipping: USPS postage from Phoenix, free in the US on orders with a BlackBox.
+// One BlackBox packs to 10 oz (16 oz row), a lone case to 5 oz (8 oz row).
 const ship = (qty, country, postal_code) => priceCart(qty, { country, postal_code })?.shipping ?? null;
-assert.equal(ship({ blackbox: 1 }, "US", "85004"), 1005); // Phoenix, zone 1
-assert.equal(ship({ blackbox: 1 }, "US", "90210"), 1110); // Beverly Hills, zone 4
-assert.equal(ship({ blackbox: 1 }, "US", "10001"), 1365); // New York, zone 8
-assert.equal(ship({ blackbox: 1 }, "US", "96813"), 1365); // Honolulu, zone 8
-assert.equal(ship({ blackbox: 1 }, "US", "09001"), 1270); // APO under 1 lb, zone 7
-assert.equal(ship({ blackbox: 1 }, "GU", "96910"), 1365); // Guam
-assert.equal(ship({ "case-white": 1 }, "US", "85004"), 840);
+assert.equal(ship({ blackbox: 1 }, "US", "85004"), 0); // free in the US with a BlackBox
+assert.equal(ship({ blackbox: 1 }, "US", "10001"), 0);
+assert.equal(ship({ blackbox: 1 }, "GU", "96910"), 0); // Guam is domestic mail
+assert.equal(priceCart({ blackbox: 1 }, { country: "US", postal_code: "10001" }).postage, 1365); // what the label costs us
+assert.equal(ship({ "case-white": 1 }, "US", "85004"), 840); // a case on its own pays postage
 assert.equal(ship({ blackbox: 1 }, "CA", "M5V 2T6"), 2600); // Canada, price group 1
 assert.equal(ship({ blackbox: 1 }, "NR"), 3835); // Nauru, price group 4
 assert.equal(ship({ blackbox: 1 }, "AU", "2000"), 4125); // Australia, price group 12
 assert.equal(ship({ blackbox: 1 }, "US", "8500"), null); // no 5-digit ZIP
 for (const blocked of ["CU", "IR", "KP", "SY", "RU", "BY", "SO", "XX", ""]) assert.equal(ship({ blackbox: 1 }, blocked, "12345"), null, blocked);
-// Biggest cart abroad: 80 oz of items splits into two 44 oz packages (48 oz row).
-assert.deepEqual(priceCart({ blackbox: 10, "case-white": 10, "case-black": 10 }, { country: "CA" }), { subtotal: 249000, shipping: 7700, service: "USPS First-Class Package International, price group 1, 2 packages", amount: 256700 });
-assert.equal(priceCart({ blackbox: 1, "case-black": 1 }, { country: "US", postal_code: "85004" }).amount, 22400 + 1005);
-assert.equal(describeOrder({ product: "blackbox", blackbox_qty: "1", case_white_qty: "0", case_black_qty: "0", shipping_cents: "500" }, [4]), "BlackBox: Founder's Edition (#4 of 10) + Shipping ($5.00)");
+// Case with a BlackBox: $10 instead of $25, one per BlackBox.
+const us = { country: "US", postal_code: "85004" };
+assert.equal(priceCart({ blackbox: 1, "case-black": 1 }, us).amount, 19900 + 1000);
+assert.equal(priceCart({ blackbox: 1, "case-black": 2 }, us).amount, 19900 + 1000 + 2500);
+assert.equal(priceCart({ blackbox: 2, "case-white": 1, "case-black": 1 }, us).amount, 2 * 19900 + 2 * 1000);
+assert.equal(priceCart({ "case-white": 1 }, us).amount, 2500 + 840);
+// Biggest cart abroad: 80 oz of items splits into two 44 oz packages (48 oz row); the case discount still applies.
+assert.deepEqual(priceCart({ blackbox: 10, "case-white": 10, "case-black": 10 }, { country: "CA" }), { items: 249000, discount: 15000, shipping: 7700, postage: 7700, service: "USPS First-Class Package International, price group 1, 2 packages", amount: 249000 - 15000 + 7700 });
+assert.equal(describeOrder({ product: "blackbox", blackbox_qty: "1", case_white_qty: "0", case_black_qty: "1", shipping_cents: "0", postage_cents: "1005", discount_cents: "1500" }, [4]), "BlackBox: Founder's Edition (#4 of 10) + BlackBox Case (Stealth Black) + Case with BlackBox (-$15.00) + Free US shipping");
 assert.equal(describeOrder({ product: "case", blackbox_qty: "0", case_white_qty: "1", case_black_qty: "0", shipping_cents: "840" }), "BlackBox Case (Arctic White) + Shipping ($8.40)");
 
 console.log("founders labelling + cart parsing + shipping: all checks passed");

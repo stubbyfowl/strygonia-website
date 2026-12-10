@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/Reveal";
 import { LazyCaseViewer } from "@/components/Lazy3D";
 import { CaseColourPicker } from "@/components/CaseColourPicker";
-import { CASE_COLOURS, CATALOG, usd, type CaseColour } from "@/constants/catalog";
+import { CASE_WITH_BLACKBOX_PRICE, CASE_COLOURS, CATALOG, usd, type CaseColour } from "@/constants/catalog";
 import { cart } from "@/lib/cart";
 
 const DISPLAY = "var(--ark-display)";
@@ -106,7 +106,8 @@ export function CasePage({
                   The Strygonia logo on top, BLACKBOX underneath. Light windows for the four status LEDs, a press-tab for the TRIGGER button, and openings for USB-C, microSD, the target cable and the power terminal. Four screws, no tools beyond a hex key.
                 </p>
 
-                <p style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: "2rem", color: "var(--ark-ink)", marginBottom: "1rem" }}>{usd(PRICE)}</p>
+                <p style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: "2rem", color: "var(--ark-ink)", marginBottom: "0.2rem" }}>{usd(PRICE)}</p>
+                <p style={{ fontFamily: BODY, fontSize: "0.95rem", color: "var(--ark-signal)", marginBottom: "1rem" }}>Or {usd(CASE_WITH_BLACKBOX_PRICE)} when you order it with a BlackBox.</p>
                 <p style={{ fontFamily: BODY, fontSize: "0.78rem", fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ark-muted)", marginBottom: "0.6rem" }}>
                   Color: <span style={{ color: "var(--ark-ink)" }}>{CASE_COLOURS[colour].name}</span>
                 </p>
@@ -126,7 +127,7 @@ export function CasePage({
                   <Package size={15} /> 3D printed to order, so allow a few extra days to ship.
                 </p>
                 <p style={{ fontFamily: BODY, fontSize: "0.85rem", color: "var(--ark-muted)", marginTop: "0.3rem" }}>
-                  Shipping is USPS postage from Phoenix, worked out from your address at checkout.
+                  Ships free in the US with a BlackBox. On its own, it's USPS postage from Phoenix.
                 </p>
               </Reveal>
 
@@ -206,10 +207,10 @@ export function CasePage({
             <Panel className="p-8">
               <h2 style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: "1.4rem", color: "var(--ark-ink)", marginBottom: "0.8rem" }}>No BlackBox yet?</h2>
               <p style={{ fontFamily: BODY, fontSize: "0.95rem", color: "var(--ark-ink-dim)", lineHeight: 1.7, marginBottom: "1.4rem" }}>
-                Get both in one order: BlackBox and a {CASE_COLOURS[colour].name} case, {usd(CATALOG.blackbox.price + PRICE)} together.
+                Get both in one order: BlackBox and a {CASE_COLOURS[colour].name} case, {usd(CATALOG.blackbox.price + CASE_WITH_BLACKBOX_PRICE)} together, with free shipping in the US.
               </p>
               <div className="flex flex-wrap gap-3">
-                <Button onClick={() => onBuyBundle(colour)}>BlackBox + Case | {usd(CATALOG.blackbox.price + PRICE)} <ArrowRight size={15} /></Button>
+                <Button onClick={() => onBuyBundle(colour)}>BlackBox + Case | {usd(CATALOG.blackbox.price + CASE_WITH_BLACKBOX_PRICE)} <ArrowRight size={15} /></Button>
                 <Button variant="outline" onClick={onBlackBox}>See BlackBox</Button>
               </div>
             </Panel>

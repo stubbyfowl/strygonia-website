@@ -54,8 +54,9 @@ import { useSmoothScroll, scrollToTop, scrollToId } from "@/lib/useSmoothScroll"
 import { CasePage } from "@/components/CasePage";
 import { CaseColourPicker } from "@/components/CaseColourPicker";
 import { cart, useCart, type CartLine } from "@/lib/cart";
-import { CASE_COLOURS, CATALOG, MAX_QTY, usd, type CaseColour, type Sku } from "@/constants/catalog";
+import { CASE_COLOURS, CATALOG, FREE_US_SHIPPING, MAX_QTY, usd, type CaseColour, type Sku } from "@/constants/catalog";
 import { DOMESTIC, SHIP_COUNTRIES, quoteShipping } from "../api/_shipping.js";
+import { freeShipping } from "../api/_offers.js";
 
 const { sidakProfile } = images;
 
@@ -770,8 +771,8 @@ const SKU_ORDER = Object.keys(CATALOG) as Sku[];
 
 /* shipping: cents, undefined until there's an address, null if we can't ship there. */
 function CartPanel({ shipping }: { shipping: number | null | undefined }) {
-  const { lines, subtotal } = useCart();
-  const total = subtotal + (shipping ?? 0) / 100;
+  const { lines, subtotal, discount, has } = useCart();
+  const total = subtotal - discount + (shipping ?? 0) / 100;
   const row = (label: string, value: string) => (
     <div className="flex items-baseline justify-between py-1">
       <span style={{ fontFamily: BODY, fontSize: "0.9rem", color: "var(--ark-muted)" }}>{label}</span>
@@ -803,14 +804,17 @@ function CartPanel({ shipping }: { shipping: number | null | undefined }) {
       </ul>
       <div className="mt-2 pt-3" style={{ borderTop: "1px solid var(--ark-line)" }}>
         {row("Subtotal", usd(subtotal))}
-        {row("Shipping", shipping === undefined ? "Enter your address" : shipping === null ? "Not available" : usd(shipping / 100))}
+        {discount > 0 && row("Case with BlackBox", `-${usd(discount)}`)}
+        {row("Shipping", shipping === undefined ? "Enter your address" : shipping === null ? "Not available" : shipping === 0 ? "Free" : usd(shipping / 100))}
       </div>
       <div className="mt-3 pt-3 flex items-baseline justify-between" style={{ borderTop: "1px solid var(--ark-line-soft)" }}>
         <span style={{ fontFamily: BODY, fontSize: "0.9rem", color: "var(--ark-muted)" }}>{typeof shipping === "number" ? "Total" : "Total before shipping"}</span>
         <span style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: "1.5rem", color: "var(--ark-ink)" }}>{usd(total)}</span>
       </div>
       <p style={{ fontFamily: BODY, fontSize: "0.8rem", color: "var(--ark-muted)", marginTop: "0.4rem" }}>
-        Shipping is USPS postage from Phoenix, Arizona, worked out from your address.
+        {has("blackbox") && FREE_US_SHIPPING
+          ? "Free shipping in the US. Everywhere else, it's USPS postage from Phoenix, Arizona."
+          : "Shipping is USPS postage from Phoenix, Arizona, worked out from your address."}
       </p>
     </Panel>
   );
@@ -866,13 +870,16 @@ function EmptyCart({ onCase }: { onCase: () => void }) {
 }
 
 function PurchasePage({ onHome, onCase }: { onHome: () => void; onCase: () => void }) {
-  const { lines, subtotal, count, has } = useCart();
+  const { lines, qty, subtotal, discount, count, has } = useCart();
   const hasCase = has("case-white") || has("case-black");
   const [shipTo, setShipTo] = useState<ShipTo | null>(null);
   // No quote until a ZIP is in for US addresses; the server prices the same way when the order is placed.
-  const shipping = !shipTo || (DOMESTIC.has(shipTo.country) && !/^\d{5}/.test(shipTo.postal_code.trim()))
-    ? undefined
-    : quoteShipping(Object.fromEntries(lines.map((l) => [l.sku, l.qty])), shipTo)?.cents ?? null;
+  // Free in the US with a BlackBox (US is the form's default country), so that shows before the ZIP.
+  const shipping = freeShipping(qty, shipTo ?? { country: "US" })
+    ? 0
+    : !shipTo || (DOMESTIC.has(shipTo.country) && !/^\d{5}/.test(shipTo.postal_code.trim()))
+      ? undefined
+      : quoteShipping(qty, shipTo)?.cents ?? null;
   // Stripe redirects back here after payment with ?payment_intent=…&redirect_status=…
   const [returned] = useState(() => {
     const q = new URLSearchParams(window.location.search);
@@ -928,7 +935,7 @@ function PurchasePage({ onHome, onCase }: { onHome: () => void; onCase: () => vo
           </Reveal>
 
           <Reveal delay={0.1}>
-            {returned ? <OrderConfirmation id={returned.id} status={returned.status} /> : count > 0 ? <StripeCheckout items={lines} total={subtotal + (shipping ?? 0) / 100} onDraft={setShipTo} /> : null}
+            {returned ? <OrderConfirmation id={returned.id} status={returned.status} /> : count > 0 ? <StripeCheckout items={lines} total={subtotal - discount + (shipping ?? 0) / 100} onDraft={setShipTo} /> : null}
           </Reveal>
         </div>
       </div>
@@ -1493,7 +1500,7 @@ function LegalPage({ type, onHome, a11y, onToggleA11y }: { type: "privacy" | "te
         ]
         : [
         { title: "Use of the site", body: "This site describes Strygonia products and lets you buy them. Specifications and features can change between hardware revisions." },
-        { title: "Orders and payment", body: `Prices are in US dollars. Shipping is charged at USPS postage rates from Phoenix, Arizona, worked out from your address at checkout. Payments are processed by Stripe: your card details go straight to Stripe, and we never see or store them. Your order is placed once your payment goes through, and we'll be in touch about shipping.` },
+        { title: "Orders and payment", body: `Prices are in US dollars. Orders with a BlackBox ship free within the US. Other orders, and orders to other countries, pay USPS postage from Phoenix, Arizona, worked out from your address at checkout. The BlackBox Case is $25 on its own, or $10 when ordered with a BlackBox (one case per BlackBox). Payments are processed by Stripe: your card details go straight to Stripe, and we never see or store them. Your order is placed once your payment goes through, and we'll be in touch about shipping.` },
         { title: "Founder's Edition", body: "The first 10 BlackBox units paid for are the Founder's Edition, numbered in the order payments go through. Every unit after that is the standard edition at the same price. BlackBox Case orders don't count toward the 10." },
         { title: "Returns", body: "All sales are final. If your order arrives damaged, or we sent the wrong item, we'll repair or replace it. The full Return Policy is at strygonia.com/returns." },
         { title: "Software and firmware", body: "The BlackBox Desktop App and BlackBox firmware are free to download at strygonia.com/downloads. Firmware marked beta is still being tested on real boards." },
@@ -1508,7 +1515,7 @@ function LegalPage({ type, onHome, a11y, onToggleA11y }: { type: "privacy" | "te
             {isPrivacy ? "Privacy Policy" : isAccessibility ? "Accessibility Statement" : isReturns ? "Return Policy" : "Terms of Service"}
           </h1>
           <p style={{ fontFamily: BODY, fontSize: "0.95rem", color: "var(--ark-ink-dim)", lineHeight: 1.75, maxWidth: "42rem", marginBottom: "2rem" }}>
-            Last updated {isPrivacy ? PRIVACY_POLICY_LAST_UPDATED : isAccessibility ? ACCESSIBILITY_LAST_UPDATED : "November 20, 2026"}.
+            Last updated {isPrivacy ? PRIVACY_POLICY_LAST_UPDATED : isAccessibility ? ACCESSIBILITY_LAST_UPDATED : "December 9, 2026"}.
             {isPrivacy ? ` ${PRIVACY_POLICY_INTRO}` : isAccessibility ? " This statement describes how we approach accessibility on the Strygonia website." : isReturns ? " This policy applies to every order placed on strygonia.com." : " These terms cover use of strygonia.com and every order placed on it."}
           </p>
 
@@ -1637,7 +1644,7 @@ const META: Record<Page, [title: string, description: string]> = {
   specs: ["BlackBox Specifications | Strygonia", "Full technical specifications for BlackBox SG-BB1: ARM processor, high-side current sensing, rolling buffer storage, USB-C, and 6 input channels."],
   downloads: ["Download the BlackBox Desktop App | Strygonia", "Download the BlackBox Desktop App for Mac, Windows and Linux, plus the latest BlackBox firmware. App v6, with install notes and checksums."],
   contact: ["Contact Strygonia", "Questions about BlackBox, partnership inquiries, or anything else. Email contact@strygonia.com or find us on Instagram."],
-  purchase: ["Purchase | Strygonia", "Your cart and checkout for BlackBox ($199, the first 10 units are the Founder's Edition) and the BlackBox Case ($25, Arctic White or Stealth Black)."],
+  purchase: ["Order BlackBox | Strygonia", "Order BlackBox for $199 with free US shipping. Add the BlackBox Case for $10 (Arctic White or Stealth Black). The first 10 units are the Founder's Edition."],
   case: ["BlackBox Case | Strygonia", "A snug two-piece case for BlackBox in Arctic White or Stealth Black. Every port stays usable, the four LEDs shine through, and it's held together by BlackBox's own mounting holes. $25."],
   careers: ["Careers | Strygonia", "Join Strygonia. We're building the next generation of bench instruments for embedded engineers."],
   privacy: ["Privacy Policy | Strygonia", "How Strygonia collects, uses, and protects your personal information."],

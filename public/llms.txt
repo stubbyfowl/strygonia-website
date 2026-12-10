@@ -15,6 +15,7 @@ Contact: contact@strygonia.com
 - Type: Hardware flight recorder
 - Price: $199
 - Founder's Edition: the first 10 BlackBox units sold. After those 10, BlackBox is sold as the standard edition at the same $199.
+- Shipping: free within the US on orders with a BlackBox; USPS postage from Phoenix, Arizona otherwise
 - Status: In stock (V1, Rev C board)
 
 BlackBox is a small module you clip onto a breadboard, Raspberry Pi, or custom PCB. It continuously records voltage (2 rails), current (high-side sensor), UART serial output, reset events, 4 GPIO inputs, and 1 analog channel, all timestamped against a shared clock in a rolling buffer. When your board faults, you connect via USB-C and scrub back through the BlackBox Desktop App timeline to see exactly what happened. No need to reproduce the failure.
@@ -24,7 +25,7 @@ Includes: BlackBox V1 recorder (case sold separately), color-coded wiring harnes
 Compatible with: STM32, ESP32, Raspberry Pi, Arduino, KiCad projects, custom PCBs, breadboards.
 
 ### BlackBox Case
-- Price: $25
+- Price: $25 on its own, or $10 when ordered with a BlackBox (one per BlackBox)
 - Colors: Arctic White, Stealth Black
 - A snug two-piece case for BlackBox. Every port stays usable (USB-C, microSD, target cable, power terminal), the four status LEDs shine through the lid, and the TRIGGER button works through a press-tab. Held together by BlackBox's own four mounting holes with 4 × M2.5 screws. 78.8 × 58.8 × 17 mm. 3D printed to order.
 
