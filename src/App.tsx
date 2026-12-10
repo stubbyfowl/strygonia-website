@@ -56,7 +56,7 @@ import { useSmoothScroll, scrollToTop, scrollToId } from "@/lib/useSmoothScroll"
 import { CasePage } from "@/components/CasePage";
 import { CaseColourPicker } from "@/components/CaseColourPicker";
 import { cart, useCart, type CartLine } from "@/lib/cart";
-import { CASE_COLOURS, CATALOG, FREE_US_SHIPPING, MAX_QTY, usd, type CaseColour, type Sku } from "@/constants/catalog";
+import { CASE_COLOURS, CASE_WITH_BLACKBOX_PRICE, CATALOG, FREE_US_SHIPPING, MAX_QTY, usd, type CaseColour, type Sku } from "@/constants/catalog";
 import { DOMESTIC, SHIP_COUNTRIES, quoteShipping } from "../api/_shipping.js";
 import { freeShipping } from "../api/_offers.js";
 
@@ -834,15 +834,18 @@ function CaseUpsell({ onCase }: { onCase: () => void }) {
       <div className="flex items-center gap-4">
         <img src="/products/case/black-front-right.jpg" alt="" width={96} height={54} className="w-24 h-[54px] object-cover rounded-md flex-shrink-0" style={{ border: "1px solid var(--ark-line)" }} />
         <div className="min-w-0">
-          <div style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: "1.1rem", color: "var(--ark-ink)" }}>Add a BlackBox Case: {usd(CATALOG["case-black"].price)}</div>
+          <div style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: "1.1rem", color: "var(--ark-ink)" }}>
+            Add the case for {usd(CASE_WITH_BLACKBOX_PRICE)}{" "}
+            <s style={{ fontFamily: BODY, fontWeight: 400, fontSize: "0.9rem", color: "var(--ark-muted)" }}>{usd(CATALOG["case-black"].price)}</s>
+          </div>
           <div style={{ fontFamily: BODY, fontSize: "0.85rem", color: "var(--ark-ink-dim)", lineHeight: 1.5 }}>
-            Every port and LED still works with it on.{" "}
+            {usd(CASE_WITH_BLACKBOX_PRICE)} because it ships with your BlackBox. Every port and LED still works with it on.{" "}
             <button type="button" onClick={onCase} className="ark-focus" style={{ color: "var(--ark-signal)", textDecoration: "underline", textUnderlineOffset: "2px", background: "none", border: "none", padding: 0, cursor: "pointer" }}>See the case</button>
           </div>
         </div>
       </div>
       <div className="mt-4">
-        <CaseColourPicker value={null} onChange={addCase} priceSuffix={`+${usd(CATALOG["case-black"].price)}`} />
+        <CaseColourPicker value={null} onChange={addCase} priceSuffix={`+${usd(CASE_WITH_BLACKBOX_PRICE)}`} />
       </div>
     </Panel>
   );
