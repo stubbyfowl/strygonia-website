@@ -5,6 +5,7 @@ import { LazyBlackBoxViewer, LazyExploded } from "@/components/Lazy3D";
 import { Reveal } from "@/components/Reveal";
 import { CostCompare, Faq, Reassurance } from "@/components/Sales";
 import { FoundersEdition } from "@/components/FoundersEdition";
+import { ExamplesTeaser } from "@/components/ExamplesPage";
 import { Button } from "@/components/ui/button";
 import { CaseColourPicker } from "@/components/CaseColourPicker";
 import { CASE_WITH_BLACKBOX_PRICE, CATALOG, usd, type CaseColour } from "@/constants/catalog";
@@ -124,13 +125,13 @@ function SignalChain({ product }: { product: ProductSpec }) {
   );
 }
 
-/* ── What it records: the V1 channel set ──────────────────────────── */
+/* ── What it records ──────────────────────────── */
 function Signals({ product }: { product: ProductSpec }) {
   return (
     <section className="relative py-28 px-6" style={{ background: "var(--ark-bg-2)" }}>
       <div className="max-w-6xl mx-auto">
         <SectionHead
-          title="V1 channels"
+          title="What it records."
           blurb="Six inputs on one harness. Every sample shares the same clock, so a voltage dip, current spike, and the serial print that preceded them line up on one timeline."
         />
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-12">
@@ -230,6 +231,8 @@ export function ProductDescriptionPage({
   backLabel,
   onBuy,
   onContact,
+  onExample,
+  onExamples,
 }: {
   product: ProductSpec;
   onHome: () => void;
@@ -237,6 +240,8 @@ export function ProductDescriptionPage({
   backLabel: string;
   onBuy?: (caseColour: CaseColour | null) => void;
   onContact?: () => void;
+  onExample?: (id: string) => void;
+  onExamples?: () => void;
 }) {
   const isBlackbox = product.id === "blackbox";
   const [caseColour, setCaseColour] = useState<CaseColour | null>(null);
@@ -286,6 +291,9 @@ export function ProductDescriptionPage({
       <AtAGlance product={product} />
       <SignalChain product={product} />
       <Signals product={product} />
+      {isBlackbox && onBuy && onContact && onExample && onExamples && (
+        <ExamplesTeaser onExample={onExample} onAll={onExamples} onOrder={() => onBuy(null)} onContact={onContact} />
+      )}
 
       {isBlackbox && (
         <LazyExploded

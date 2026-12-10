@@ -47,8 +47,8 @@ export function scrollToTop(instant = false) {
   }
 }
 
-/** Smoothly scroll to an element id (accounts for the fixed header). */
-export function scrollToId(id: string, offset = 84) {
+/** Scroll to an element id (accounts for the fixed header). `instant` for landing on a new page. */
+export function scrollToId(id: string, offset = 84, instant = false) {
   const el = document.getElementById(id);
   if (!el) {
     scrollToTop();
@@ -58,9 +58,9 @@ export function scrollToId(id: string, offset = 84) {
     // Recompute scroll bounds first — after a page switch the document height
     // has changed, and a stale max-scroll would clamp us short of the target.
     window.__lenis.resize();
-    window.__lenis.scrollTo(el, { offset: -offset });
+    window.__lenis.scrollTo(el, { offset: -offset, immediate: instant });
   } else {
     const y = el.getBoundingClientRect().top + window.scrollY - offset;
-    window.scrollTo({ top: y, behavior: "smooth" });
+    window.scrollTo({ top: y, behavior: instant ? "auto" : "smooth" });
   }
 }

@@ -1725,15 +1725,18 @@ export default function App() {
 
   // Pages crossfade, and the board morphs between pages that show it (browsers without
   // view transitions, or with reduced motion, just switch).
-  const go = (next: Page) => {
+  // `anchor`: open the new page at that element instead of the top.
+  const go = (next: Page, anchor?: string) => {
+    // Anchors carry their own scroll-margin for the fixed header.
+    const land = () => (anchor ? scrollToId(anchor, 0, true) : scrollToTop(true));
     const swap = () => {
       flushSync(() => setPage(next));
-      scrollToTop(true);
+      land();
     };
     if (document.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(swap);
     else {
       setPage(next);
-      requestAnimationFrame(() => scrollToTop(true));
+      requestAnimationFrame(land);
     }
   };
   const goHome = () => go("home");
@@ -1750,10 +1753,7 @@ export default function App() {
   const goDownloads = () => go("downloads");
   const goExamples = () => go("examples");
   // Open the Examples page at one example.
-  const goExample = (id: string) => {
-    go("examples");
-    setTimeout(() => scrollToId(id), 120);
-  };
+  const goExample = (id: string) => go("examples", id);
   const goCareers = () => go("careers");
   const goLegal = (p: "privacy" | "terms" | "accessibility" | "returns") => go(p);
   const goProduct = (id: ProductId) => go(id);
@@ -1830,6 +1830,8 @@ export default function App() {
           backLabel="All products"
           onBuy={buyBlackBox}
           onContact={goContact}
+          onExample={goExample}
+          onExamples={goExamples}
         />
       ) : (
         <LegalPage type={page as "privacy" | "terms" | "accessibility" | "returns"} onHome={goHome} a11y={a11y} onToggleA11y={() => setA11y((v) => !v)} />
