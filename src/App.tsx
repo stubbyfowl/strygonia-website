@@ -1142,21 +1142,23 @@ function CareersPage({ onHome }: { onHome: () => void }) {
 /* ── Specs page (BlackBox reference) ──────────────────────────────── */
 function SpecsPage({ onHome, onReserve }: { onHome: () => void; onReserve: () => void }) {
   const materials = [
-    ["Processor", "A 32-bit ARM microcontroller running the real-time recording."],
-    ["Sensing", "A precision high-side current sensor with protection on every input line."],
-    ["Storage", "Onboard memory that keeps a rolling record of the last window."],
-    ["Power & link", "A single USB-C connection carrying both power and data, regulated on board."],
-    ["Interface", "A universal header and a color-coded harness for breadboards, Pi headers, and PCB test points."],
+    ["Processor", "STM32H743, a 480 MHz ARM Cortex-M7 that does nothing but record."],
+    ["Power rails", "Two rails and one aux input, 0 to 25 V, sampled 20,000 times a second. Every millisecond keeps its minimum, maximum and average, so a 50 µs dip still shows."],
+    ["Current", "INA226 with a 10 mΩ shunt on the power pass-through: 0.25 mA resolution, up to ±8 A."],
+    ["Serial and pins", "Two listen-only serial inputs that find the baud rate on their own, from 1,200 to 3,000,000. Four digital inputs and reset, every edge timed to the microsecond."],
+    ["Storage", "A microSD card written as a ring, so it always holds the newest history: about 40 hours on 4 GB. Safe to pull out while recording."],
+    ["Power & link", "One USB-C cable for power and data: live view, rewind and firmware updates."],
     ["Case", "Sold separately: the BlackBox Case, 3D printed to order in Arctic White or Stealth Black."],
   ];
   const targets = [
-    ["Target 3.3V → Voltage input", "via harness"],
-    ["Target GND → Ground", "via harness"],
-    ["Target UART TX → Recorder RX", "via harness"],
-    ["Target UART RX → Recorder TX", "via harness"],
-    ["Target RESET → Digital input", "via harness"],
-    ["Target GPIO → Digital input", "via harness"],
-    ["Target power → INA228 inline", "current sense"],
+    ["RAIL1, RAIL2 (red, orange)", "Power rails, 0 to 25 V"],
+    ["AUX (yellow)", "Any other voltage, 0 to 25 V"],
+    ["TX (green)", "Your board's TX: everything it prints"],
+    ["RX (blue)", "Your board's RX: everything it receives"],
+    ["RST (white)", "Reset: every reset, and how long it lasted"],
+    ["G1 to G4", "Any digital pins: every edge, to the microsecond"],
+    ["PWR THRU", "Your board's power, through BlackBox: current"],
+    ["GND (black)", "Ground"],
   ];
   const roadmap = [
     { phase: "Phase 1", status: "Done", detail: "Custom PCB with universal pin header. Voltage, current, and UART recording to SD card." },
@@ -1196,7 +1198,7 @@ function SpecsPage({ onHome, onReserve }: { onHome: () => void; onReserve: () =>
           <div className="grid gap-6">
             <Reveal delay={0.06}>
               <Panel className="p-7">
-                <h2 style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: "1.4rem", color: "var(--ark-ink)", marginBottom: "1.2rem" }}>V1 target connections</h2>
+                <h2 style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: "1.4rem", color: "var(--ark-ink)", marginBottom: "1.2rem" }}>What each lead does</h2>
                 <div className="grid gap-0 divide-y" style={{ borderColor: "var(--ark-line-soft)" }}>
                   {targets.map(([conn, note]) => (
                     <div key={conn} className="flex justify-between gap-3 py-2.5 first:pt-0" style={{ borderColor: "var(--ark-line-soft)" }}>
@@ -1655,7 +1657,7 @@ const PATHS: Record<Page, string> = {
 const META: Record<Page, [title: string, description: string]> = {
   home: ["Strygonia | Bench Instruments for Embedded Engineers", "Strygonia builds precision bench instruments for hardware engineers. BlackBox is a hardware flight recorder that captures voltage, current, and serial data so you can rewind to the moment your board failed."],
   blackbox: ["BlackBox | Hardware Flight Recorder | Strygonia", "BlackBox clips onto your breadboard, Raspberry Pi, or PCB and continuously records voltage, current, UART, resets, and GPIO. When your board faults, scrub back through the timeline. $199."],
-  specs: ["BlackBox Specifications | Strygonia", "Full technical specifications for BlackBox SG-BB1: ARM processor, high-side current sensing, rolling buffer storage, USB-C, and 6 input channels."],
+  specs: ["BlackBox Specifications | Strygonia", "BlackBox specifications: two rails and an aux input sampled 20,000 times a second, current to 0.25 mA, two serial inputs up to 3 Mbaud, four pins timed to the microsecond, and about 40 hours of history on microSD."],
   examples: ["Examples: see BlackBox catch real bugs | Strygonia", "Five common ways embedded boards fail, from ESP32 brownouts to I2C hangs: which leads to clip on, what BlackBox records, and the fix. Rewind each recording yourself."],
   downloads: ["Download the BlackBox Desktop App | Strygonia", "Download the BlackBox Desktop App for Mac, Windows and Linux, plus the latest BlackBox firmware. App v6, with install notes and checksums."],
   contact: ["Contact Strygonia", "Questions about BlackBox, partnership inquiries, or anything else. Email contact@strygonia.com or find us on Instagram."],

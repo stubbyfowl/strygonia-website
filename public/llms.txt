@@ -18,7 +18,7 @@ Contact: contact@strygonia.com
 - Shipping: free within the US on orders with a BlackBox; USPS postage from Phoenix, Arizona otherwise
 - Status: In stock (V1, Rev C board)
 
-BlackBox is a small module you clip onto a breadboard, Raspberry Pi, or custom PCB. It continuously records voltage (2 rails), current (high-side sensor), UART serial output, reset events, 4 GPIO inputs, and 1 analog channel, all timestamped against a shared clock in a rolling buffer. When your board faults, you connect via USB-C and scrub back through the BlackBox Desktop App timeline to see exactly what happened. No need to reproduce the failure.
+BlackBox is a small module you clip onto a breadboard, Raspberry Pi, or custom PCB. It continuously records voltage (2 rails), current (high-side sensor), UART serial output, reset events, 4 GPIO inputs, and 1 analog channel, all timestamped against a shared clock and recorded to a microSD card that keeps the newest history (about 40 hours on 4 GB). When your board faults, you connect via USB-C and scrub back through the BlackBox Desktop App timeline to see exactly what happened. No need to reproduce the failure.
 
 Includes: BlackBox V1 recorder (case sold separately), color-coded wiring harness, USB-C cable, BlackBox Desktop App (macOS, Windows, Linux).
 
