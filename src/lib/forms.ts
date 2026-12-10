@@ -2,11 +2,10 @@ import { STRYGONIA_EMAIL } from "@/config/env";
 
 const FORMSPREE_URL = "https://formspree.io/f/xnpjwkvd";
 
-type FormKind = "waitlist" | "contact" | "careers";
+type FormKind = "contact" | "careers";
 
-/* One Formspree form takes all three; the email subject says which one it was. */
+/* One Formspree form takes both; the email subject says which one it was. */
 const SUBJECTS: Record<FormKind, (fields: Record<string, string>) => string> = {
-  waitlist: (f) => `BlackBox waitlist: ${f.email}`,
   contact: (f) => `Contact: ${f.name}${f.subject ? `, ${f.subject}` : ""}`,
   careers: (f) => `Job application: ${f.name}${f.role ? `, ${f.role}` : ""}`,
 };

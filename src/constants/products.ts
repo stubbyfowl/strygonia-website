@@ -78,7 +78,7 @@ export const PRODUCTS: Record<ProductId, ProductSpec> = {
     ],
     status: "In stock",
     mockup: "blackbox",
-    reserveLabel: "Buy | $199",
+    reserveLabel: "Order | $199",
   },
 };
 

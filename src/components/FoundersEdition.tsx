@@ -1,6 +1,7 @@
 import { ArrowRight, CircuitBoard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChromeMark } from "@/components/ChromeMark";
+import { Reassurance } from "@/components/Sales";
 import { useFounders } from "@/lib/founders";
 
 const BODY = "var(--ark-body)";
@@ -93,6 +94,7 @@ export function FoundersEdition({ onReserve, onContact, compact = false }: { onR
               {onContact && <Button variant="light" size="lg" onClick={onContact}>Questions?</Button>}
             </div>
           )}
+          {onReserve && <Reassurance className="mt-5" />}
         </div>
       </div>
     </section>

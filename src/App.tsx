@@ -47,7 +47,8 @@ import { SOCIAL_LINKS } from "@/constants/social";
 import { PRODUCTS, PRODUCT_IDS, type ProductId } from "@/constants/products";
 import { STRYGONIA_EMAIL } from "@/config/env";
 import { submitForm } from "@/lib/forms";
-import { WaitlistForm, HONEYPOT } from "@/components/WaitlistForm";
+import { HONEYPOT } from "@/components/Honeypot";
+import { CostCompare, Faq, HowItWorks, OrderCTA, Reassurance } from "@/components/Sales";
 import { FoundersEdition } from "@/components/FoundersEdition";
 import { useFounders } from "@/lib/founders";
 import { useSmoothScroll, scrollToTop, scrollToId } from "@/lib/useSmoothScroll";
@@ -125,7 +126,7 @@ type NavItem =
 
 const NAV_LINKS: NavItem[] = [
   { label: "BlackBox", kind: "product", id: "blackbox" },
-  { label: "Team", kind: "section", section: "team" },
+  { label: "How it works", kind: "section", section: "how" },
   { label: "Specs", kind: "page", page: "specs" },
   { label: "Downloads", kind: "page", page: "downloads" },
 ];
@@ -221,8 +222,8 @@ function Navbar({
           <PageLink href={PATHS.contact} onNavigate={onContact} className="ark-focus text-sm transition-colors px-1 inline-block" style={{ fontFamily: BODY, color: scrolled ? "var(--ark-ink-dim)" : "rgba(255,255,255,0.7)" }}>
             Contact
           </PageLink>
-          <Button size="sm" onClick={onPurchase} aria-label={count ? `Purchase, ${count} in cart` : "Purchase"}>
-            Purchase{badge}
+          <Button size="sm" onClick={onPurchase} aria-label={count ? `Order, ${count} in cart` : "Order"}>
+            Order{badge}
           </Button>
         </div>
 
@@ -252,7 +253,7 @@ function Navbar({
           </ul>
           <div className="mt-5 pt-5 border-t flex flex-col gap-3" style={{ borderColor: "var(--ark-line-soft)" }}>
             <Button variant="outline" className="w-full" onClick={() => { setOpen(false); onContact(); }}>Contact</Button>
-            <Button className="w-full" onClick={() => { setOpen(false); onPurchase(); }}>Purchase{badge}</Button>
+            <Button className="w-full" onClick={() => { setOpen(false); onPurchase(); }}>Order{badge}</Button>
           </div>
         </nav>
       )}
@@ -263,7 +264,7 @@ function Navbar({
 /* ── Hero ─────────────────────────────────────────────────────────── */
 /* An oscilloscope screen: the rail dies behind the headline, and the board that recorded it
    breaks into the type. The entrance is the page's one orchestrated moment. */
-function Hero({ onBlackBox, onBuy }: { onBlackBox: () => void; onBuy: () => void }) {
+function Hero({ onHow, onBuy }: { onHow: () => void; onBuy: () => void }) {
   return (
     <section id="home" className="ark-dark relative w-full overflow-hidden" style={{ background: "var(--ark-bg)" }}>
       <div className="relative lg:min-h-[100svh]">
@@ -284,16 +285,17 @@ function Hero({ onBlackBox, onBuy }: { onBlackBox: () => void; onBuy: () => void
             className="ark-board relative z-20 block max-w-none w-[118%] -ml-[8%] -mt-[1.75rem] sm:-mt-[3rem] pointer-events-none lg:absolute lg:m-0 lg:w-[min(58vw,900px)] lg:right-[-3.5rem] lg:top-[10rem]"
             style={{ rotate: "-5deg", viewTransitionName: "blackbox" }}
           />
-          <div className="ark-rise relative z-30 max-w-[26rem] lg:mt-10" style={{ animationDelay: "0.45s" }}>
+          <div className="ark-rise relative z-30 max-w-[30rem] lg:mt-10" style={{ animationDelay: "0.45s" }}>
             <p style={{ fontFamily: BODY, fontSize: "clamp(1rem, 1.4vw, 1.12rem)", color: "rgba(255,255,255,0.62)", lineHeight: 1.7 }}>
-              BlackBox records voltage, current, and serial output in a rolling window. When your board faults, you scrub back through the last few seconds instead of guessing.
+              Clip BlackBox onto your board and leave it running. When it crashes, resets or freezes, rewind and watch exactly what happened: power, current and the serial log, side by side.
             </p>
             <div className="flex flex-wrap gap-3 mt-8">
-              <Button size="lg" onClick={onBlackBox}>
-                Explore BlackBox <ArrowRight size={17} />
+              <Button size="lg" onClick={onBuy}>
+                Order BlackBox | {usd(CATALOG.blackbox.price)} <ArrowRight size={17} />
               </Button>
-              <Button variant="light" size="lg" onClick={onBuy}>{PRODUCTS.blackbox.reserveLabel}</Button>
+              <Button variant="light" size="lg" onClick={onHow}>How it works</Button>
             </div>
+            <Reassurance className="mt-5" />
           </div>
         </div>
       </div>
@@ -908,7 +910,7 @@ function PurchasePage({ onHome, onCase }: { onHome: () => void; onCase: () => vo
         <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-10 items-start">
           <Reveal>
             <h1 className="ark-title">
-              Purchase
+              Order
             </h1>
             {!returned && (
               <p style={{ fontFamily: BODY, fontSize: "1.05rem", color: "var(--ark-ink-dim)", lineHeight: 1.8, maxWidth: "36rem" }}>
@@ -1390,7 +1392,11 @@ function DownloadsPage({ onHome, onReserve }: { onHome: () => void; onReserve: (
 
         <Reveal className="mt-6">
           <Panel className="p-7">
-            <WaitlistForm page="downloads" compact />
+            <h2 style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: "1.4rem", color: "var(--ark-ink)" }}>No BlackBox yet?</h2>
+            <p className="mt-2 max-w-2xl" style={{ fontFamily: BODY, fontSize: "0.98rem", color: "var(--ark-ink-dim)", lineHeight: 1.7 }}>
+              Open the app and choose Try the demo to see a real recording. When you want it watching your own board, it's {usd(CATALOG.blackbox.price)} with free US shipping.
+            </p>
+            <OrderCTA onOrder={onReserve} className="mt-6" />
           </Panel>
         </Reveal>
 
@@ -1655,7 +1661,7 @@ const META: Record<Page, [title: string, description: string]> = {
 
 const pageFromPath = (path: string): Page => {
   const clean = path.toLowerCase().replace(/\/+$/, "") || "/";
-  if (clean === "/reserve") return "purchase"; // old name; the server also redirects it
+  if (clean === "/reserve" || clean === "/order") return "purchase"; // old name, and the short link for ads
   return (Object.keys(PATHS) as Page[]).find((p) => PATHS[p] === clean) ?? "home";
 };
 
@@ -1766,20 +1772,18 @@ export default function App() {
 
       {page === "home" ? (
         <main>
-          <Hero onBlackBox={() => goProduct("blackbox")} onBuy={() => buyBlackBox()} />
+          <Hero onHow={() => goSection("how")} onBuy={() => buyBlackBox()} />
           <ToolMarquee />
+          <HowItWorks onOrder={() => buyBlackBox()} />
           <Products onProduct={goProduct} onReserve={() => buyBlackBox()} onCase={goCase} />
-          <section className="relative py-24 px-6 border-t" style={{ background: "var(--ark-bg-2)", borderColor: "var(--ark-line-soft)" }}>
-            <div className="max-w-6xl mx-auto">
-              <WaitlistForm page="home" />
-            </div>
-          </section>
+          <CostCompare onOrder={() => buyBlackBox()} />
           <div className="ark-dark">
             <LazyExploded
               title="Inside the V1"
               subtitle="All 105 parts lift off the board, then the board itself peels apart: silkscreen, solder mask, copper, and the FR4 core."
             />
           </div>
+          <Faq onOrder={() => buyBlackBox()} />
           <Team />
           <CTA onReserve={() => buyBlackBox()} onContact={goContact} />
         </main>

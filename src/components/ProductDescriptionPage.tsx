@@ -3,7 +3,7 @@ import { Activity, ArrowRight, CircuitBoard, Gauge, Radio, Terminal, Zap } from 
 import { DeviceMockup } from "@/components/DeviceMockup";
 import { LazyBlackBoxViewer, LazyExploded } from "@/components/Lazy3D";
 import { Reveal } from "@/components/Reveal";
-import { WaitlistForm } from "@/components/WaitlistForm";
+import { CostCompare, Faq, Reassurance } from "@/components/Sales";
 import { FoundersEdition } from "@/components/FoundersEdition";
 import { Button } from "@/components/ui/button";
 import { CaseColourPicker } from "@/components/CaseColourPicker";
@@ -271,11 +271,12 @@ export function ProductDescriptionPage({
               <div className="flex flex-wrap gap-4">
                 {onBuy && (
                   <PrimaryBtn onClick={() => onBuy(caseColour)}>
-                    {caseColour ? `Buy | ${usd(CATALOG.blackbox.price + casePrice)}` : product.reserveLabel} <ArrowRight size={17} />
+                    {caseColour ? `Order | ${usd(CATALOG.blackbox.price + casePrice)}` : product.reserveLabel} <ArrowRight size={17} />
                   </PrimaryBtn>
                 )}
                 {onContact && <GhostBtn onClick={onContact}>Talk to us</GhostBtn>}
               </div>
+              {onBuy && <Reassurance className="mt-5" />}
             </Reveal>
 
           </div>
@@ -295,11 +296,8 @@ export function ProductDescriptionPage({
 
       <BuildSheet product={product} />
       {isBlackbox && <BlackBoxGallery />}
-      <section className="relative py-24 px-6 border-t" style={{ background: "var(--ark-bg-2)", borderColor: "var(--ark-line-soft)" }}>
-        <div className="max-w-6xl mx-auto">
-          <WaitlistForm page="product" />
-        </div>
-      </section>
+      {onBuy && <CostCompare onOrder={() => onBuy(null)} />}
+      {onBuy && <Faq onOrder={() => onBuy(null)} />}
       <FoundersEdition onReserve={onBuy && (() => onBuy(null))} onContact={onContact} />
     </article>
     </main>

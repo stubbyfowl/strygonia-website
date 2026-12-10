@@ -114,7 +114,7 @@ export function CasePage({
                 <CaseColourPicker value={colour} onChange={(c) => { if (c) { setColour(c); setAdded(false); } }} />
 
                 <div className="flex flex-wrap gap-4 mt-7">
-                  <Button size="lg" onClick={buyNow}>Buy | {usd(PRICE)} <ArrowRight size={17} /></Button>
+                  <Button size="lg" onClick={buyNow}>Order | {usd(PRICE)} <ArrowRight size={17} /></Button>
                   <Button size="lg" variant="outline" onClick={addToCart}>Add to cart</Button>
                 </div>
                 {added && (
