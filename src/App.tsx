@@ -1728,7 +1728,14 @@ export default function App() {
   // `anchor`: open the new page at that element instead of the top.
   const go = (next: Page, anchor?: string) => {
     // Anchors carry their own scroll-margin for the fixed header.
-    const land = () => (anchor ? scrollToId(anchor, 0, true) : scrollToTop(true));
+    const land = () => {
+      if (!anchor) return scrollToTop(true);
+      scrollToId(anchor, 0, true);
+      // Keep #anchor in the URL so it can be shared; push only if the page's own entry isn't there yet.
+      const url = PATHS[next] + "#" + anchor;
+      if (window.location.pathname === PATHS[next]) window.history.replaceState(null, "", url);
+      else window.history.pushState(null, "", url);
+    };
     const swap = () => {
       flushSync(() => setPage(next));
       land();
@@ -1768,6 +1775,17 @@ export default function App() {
       scrollToId(section);
     }
   };
+
+  // A shared link to one example (/examples#pi-heater) opens at that example.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (page !== "examples" || !id) return;
+    // After load: the browser's own load-time scroll handling would undo an earlier jump.
+    const land = () => requestAnimationFrame(() => scrollToId(id, 0, true));
+    if (document.readyState === "complete") land();
+    else window.addEventListener("load", land, { once: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Runs after the home page has rendered following a section request from
   // another page, so the target element exists and the scroll lands first try.

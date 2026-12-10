@@ -2,6 +2,7 @@ import { ExampleTimeline } from "@/components/ExampleTimeline";
 import { OrderCTA } from "@/components/Sales";
 import { EXAMPLES, type Example } from "@/constants/examples";
 import { Button } from "@/components/ui/button";
+import { scrollToId } from "@/lib/useSmoothScroll";
 
 const BODY = "var(--ark-body)";
 const DISPLAY = "var(--ark-display)";
@@ -115,7 +116,10 @@ export function ExamplesTeaser({ onExample, onAll, onOrder, onContact }: { onExa
 }
 
 export function ExamplesPage({ onOrder, onContact, onDownloads }: { onOrder: () => void; onContact: () => void; onDownloads: () => void }) {
-  const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const jump = (id: string) => {
+    scrollToId(id, 0);
+    window.history.replaceState(null, "", "#" + id);
+  };
   return (
     <main className="ark-screen relative min-h-screen px-6 pt-36 lg:pt-44 pb-24" style={{ background: "var(--ark-bg)" }}>
       <div className="max-w-6xl mx-auto">
