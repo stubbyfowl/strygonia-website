@@ -13,6 +13,46 @@
       "source": "/reserve",
       "destination": "/purchase",
       "permanent": true
+    },
+    {
+      "source": "/order",
+      "destination": "/purchase",
+      "permanent": true
+    },
+    {
+      "source": "/blackbox",
+      "destination": "/products/blackbox",
+      "permanent": true
+    },
+    {
+      "source": "/case",
+      "destination": "/products/case",
+      "permanent": true
+    },
+    {
+      "source": "/example",
+      "destination": "/examples",
+      "permanent": true
+    },
+    {
+      "source": "/spec",
+      "destination": "/specs",
+      "permanent": true
+    },
+    {
+      "source": "/download",
+      "destination": "/downloads",
+      "permanent": true
+    },
+    {
+      "source": "/buy",
+      "destination": "/purchase",
+      "permanent": true
+    },
+    {
+      "source": "/shop",
+      "destination": "/purchase",
+      "permanent": true
     }
   ],
   "headers": [

@@ -138,8 +138,29 @@ export function CostCompare({ onOrder }: { onOrder: () => void }) {
           Seeing the power rail, the current and the serial log at the same moment usually takes three instruments, about $970 together, and you have to be watching when it happens. BlackBox records all of it, on its own, for {usd(CATALOG.blackbox.price)}.
         </p>
 
-        <div className="mt-12 overflow-x-auto -mx-6 px-6">
-          <table className="ark-num w-full min-w-[720px] border-collapse text-left" style={{ fontFamily: BODY }}>
+        {/* Phones: one card per tool, so the last column isn't scrolled out of sight. */}
+        <ul className="mt-10 md:hidden space-y-3" style={{ fontFamily: BODY }}>
+          {TOOLS.map((t) => (
+            <li
+              key={t.name}
+              className="rounded-xl p-5"
+              style={{ border: t.us ? "1px solid rgba(96,165,250,0.45)" : "1px solid var(--ark-line)", background: t.us ? "rgba(37,99,235,0.10)" : undefined }}
+            >
+              <div className="flex items-baseline justify-between gap-4">
+                <p style={{ fontWeight: 600, color: "var(--ark-ink)" }}>
+                  {t.name}
+                  {t.example && <span className="block" style={{ fontWeight: 400, fontSize: "0.85rem", color: "var(--ark-muted)" }}>{t.example}</span>}
+                </p>
+                <p className="ark-num whitespace-nowrap" style={{ color: t.us ? "#93c5fd" : "var(--ark-ink)", fontWeight: t.us ? 700 : 400, fontSize: t.us ? "1.2rem" : "1rem" }}>{t.price}</p>
+              </div>
+              <p className="mt-3" style={{ fontSize: "0.95rem", color: "var(--ark-ink-dim)", lineHeight: 1.6 }}>Best at: {t.bestAt.charAt(0).toLowerCase() + t.bestAt.slice(1)}.</p>
+              <p className="mt-1.5" style={{ fontSize: "0.95rem", color: t.us ? "var(--ark-ink)" : "var(--ark-ink-dim)", lineHeight: 1.6 }}>Records for days on its own: {t.unattended.charAt(0).toLowerCase() + t.unattended.slice(1)}.</p>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-12 hidden md:block">
+          <table className="ark-num w-full border-collapse text-left" style={{ fontFamily: BODY }}>
             <thead>
               <tr style={{ color: "var(--ark-muted)", fontSize: "0.8rem", letterSpacing: "0.04em", textTransform: "uppercase" }}>
                 <th scope="col" className="py-3 pr-6 font-semibold">Tool</th>
