@@ -92,7 +92,7 @@ const STEPS = [
   },
 ];
 
-export function HowItWorks({ onOrder, onExamples }: { onOrder: () => void; onExamples?: () => void }) {
+export function HowItWorks({ onOrder }: { onOrder: () => void }) {
   return (
     <section id="how" className={SECTION} style={SECTION_STYLE}>
       <div className="max-w-6xl mx-auto">
@@ -109,13 +109,7 @@ export function HowItWorks({ onOrder, onExamples }: { onOrder: () => void; onExa
             </li>
           ))}
         </ol>
-        <OrderCTA onOrder={onOrder}>
-          {onExamples && (
-            <Button variant="light" size="lg" onClick={onExamples}>
-              See it catch real bugs
-            </Button>
-          )}
-        </OrderCTA>
+        <OrderCTA onOrder={onOrder} />
       </div>
     </section>
   );

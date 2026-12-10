@@ -1794,7 +1794,7 @@ export default function App() {
         <main>
           <Hero onHow={() => goSection("how")} onBuy={() => buyBlackBox()} />
           <ToolMarquee />
-          <HowItWorks onOrder={() => buyBlackBox()} onExamples={goExamples} />
+          <HowItWorks onOrder={() => buyBlackBox()} />
           <ExamplesTeaser onExample={goExample} onAll={goExamples} onOrder={() => buyBlackBox()} onContact={goContact} />
           <Products onProduct={goProduct} onReserve={() => buyBlackBox()} onCase={goCase} />
           <CostCompare onOrder={() => buyBlackBox()} />
