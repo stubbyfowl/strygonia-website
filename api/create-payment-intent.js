@@ -40,7 +40,10 @@ export default async function handler(req, res) {
   if (!qty) return res.status(400).json({ error: "Your cart couldn't be read. Refresh the page and try again." });
 
   const { shipping } = req.body || {};
-  if (!shipping?.name || !shipping?.address) return res.status(400).json({ error: "Enter your shipping address first." });
+  if (!shipping?.name || !shipping?.address?.line1 || !shipping.address.country) return res.status(400).json({ error: "Enter your shipping address first." });
+  // Where Stripe sends the receipt, and how we reach the buyer about shipping.
+  const email = String(req.body?.email ?? "").trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return res.status(400).json({ error: "Enter a valid email address." });
   const priced = priceCart(qty, shipping.address);
   if (!priced) return res.status(400).json({ error: "We can't ship to that address. Check the country and ZIP or postal code, or email contact@strygonia.com." });
 
@@ -64,6 +67,7 @@ export default async function handler(req, res) {
       description: describeOrder(metadata),
       metadata,
       automatic_payment_methods: { enabled: true },
+      receipt_email: email,
       shipping: {
         name: shipping.name,
         address: {

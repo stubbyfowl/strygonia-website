@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { lazy, Suspense, useState, useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 import {
   ArrowRight,
@@ -9,7 +9,6 @@ import {
   MessageCircle,
   Eye,
   EyeOff,
-  Lock,
   CreditCard,
   Download,
   Minus,
@@ -18,8 +17,6 @@ import {
   Package,
   ShoppingBag,
 } from "lucide-react";
-import { loadStripe } from "@stripe/stripe-js/pure";
-import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-stripe-js";
 import { CookieBanner } from "@/components/CookieBanner";
 import { DeviceMockup } from "@/components/DeviceMockup";
 import { LazyExploded } from "@/components/Lazy3D";
@@ -55,17 +52,16 @@ import { useFounders } from "@/lib/founders";
 import { useSmoothScroll, scrollToTop, scrollToId } from "@/lib/useSmoothScroll";
 import { CasePage } from "@/components/CasePage";
 import { CaseColourPicker } from "@/components/CaseColourPicker";
-import { cart, useCart, type CartLine } from "@/lib/cart";
+import { cart, useCart } from "@/lib/cart";
+import type { ShipTo } from "@/components/Checkout";
 import { CASE_COLOURS, CASE_WITH_BLACKBOX_PRICE, CATALOG, FREE_US_SHIPPING, MAX_QTY, usd, type CaseColour, type Sku } from "@/constants/catalog";
-import { DOMESTIC, SHIP_COUNTRIES, quoteShipping } from "../api/_shipping.js";
+import { DOMESTIC, quoteShipping } from "../api/_shipping.js";
 import { freeShipping } from "../api/_offers.js";
 
 const { sidakProfile } = images;
 
-// Stripe.js loads the first time checkout needs it, not on every page.
-const STRIPE_KEY: string | undefined = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
-let stripePromise: ReturnType<typeof loadStripe> | null = null;
-const getStripe = () => (stripePromise ??= loadStripe(STRIPE_KEY!));
+// Checkout (and Stripe with it) loads the first time someone opens the order page.
+const Checkout = lazy(() => import("@/components/Checkout").then((m) => ({ default: m.Checkout })));
 
 /* ── Shared type tokens ───────────────────────────────────────────── */
 const DISPLAY = "var(--ark-display)";
@@ -462,239 +458,6 @@ const FORM_LABEL_STYLE: React.CSSProperties = { fontFamily: BODY, fontSize: "0.7
 const FORM_FIELD_CLASS = "ark-focus w-full rounded-lg px-4 py-3 outline-none border";
 const FORM_FIELD_STYLE: React.CSSProperties = { background: "rgba(255,255,255,0.04)", borderColor: "var(--ark-line)", color: "var(--ark-ink)", fontFamily: BODY };
 
-function CheckoutForm({ amount }: { amount: number }) {
-  const stripe = useStripe();
-  const elements = useElements();
-  const [status, setStatus] = useState<"idle" | "processing" | "success" | "error">("idle");
-  const [errorMsg, setErrorMsg] = useState("");
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!stripe || !elements) return;
-    setStatus("processing");
-    setErrorMsg("");
-
-    const { error } = await stripe.confirmPayment({
-      elements,
-      confirmParams: { return_url: `${window.location.origin}${PATHS.purchase}` },
-    });
-
-    if (error) {
-      setErrorMsg(error.message || "Payment failed.");
-      setStatus("error");
-    } else {
-      setStatus("success");
-    }
-  };
-
-  return (
-    <form onSubmit={handleSubmit}>
-      <PaymentElement options={{ layout: "tabs" }} />
-      <Button
-        type="submit"
-        className="w-full mt-6"
-        size="lg"
-        disabled={!stripe || status === "processing"}
-      >
-        {status === "processing" ? "Processing..." : <><Lock size={14} /> Pay {usd(amount / 100)}</>}
-      </Button>
-      {status === "error" && (
-        <div className="mt-4 rounded-lg px-4 py-3 border" style={{ background: "rgba(255,255,255,0.06)", borderColor: "rgba(255,255,255,0.14)", color: "#fca5a5", fontFamily: BODY, fontSize: "0.85rem" }}>
-          {errorMsg}
-        </div>
-      )}
-    </form>
-  );
-}
-
-const FIELD_ERROR_STYLE: React.CSSProperties = { fontFamily: BODY, fontSize: "0.78rem", color: "var(--ark-fault)", marginTop: "4px" };
-
-function validate(form: { name: string; line1: string; city: string; state: string; postal_code: string; country: string }) {
-  const e: Record<string, string> = {};
-  const name = form.name.trim();
-  if (!name || name.split(/\s+/).length < 2) e.name = "Enter your first and last name.";
-  const line1 = form.line1.trim();
-  if (!line1 || line1.length < 5 || !/\d/.test(line1)) e.line1 = "Enter a street address (e.g. 123 Main St).";
-  const city = form.city.trim();
-  if (!city || city.length < 2 || /^\d+$/.test(city)) e.city = "Enter a valid city name.";
-  // State is required for US addresses only, and a ZIP wherever USPS uses ZIP codes; plenty of countries have neither.
-  const country = form.country;
-  const state = form.state.trim();
-  if (country === "US" && state.length < 2) e.state = "Enter a state (e.g. CA).";
-  const zip = form.postal_code.trim();
-  if (DOMESTIC.has(country) ? !/^\d{5}(-\d{4})?$/.test(zip) : zip !== "" && !/^[A-Za-z0-9\s-]{3,10}$/.test(zip)) e.postal_code = "Enter a valid postal code.";
-  if (!SHIP_COUNTRIES.includes(country)) e.country = "Choose a country.";
-  return e;
-}
-
-type ShippingAddress = { name: string; line1: string; line2: string; city: string; state: string; postal_code: string; country: string };
-type ShipTo = { country: string; postal_code: string };
-
-const countryName = (code: string) => new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? code;
-// United States first, then everywhere else A to Z.
-const COUNTRY_OPTIONS = SHIP_COUNTRIES.map((code) => ({ code, name: countryName(code) })).sort((a, b) => (a.code === "US" ? -1 : b.code === "US" ? 1 : a.name.localeCompare(b.name)));
-
-function ShippingForm({ onComplete, onDraft, initial }: { onComplete: (data: ShippingAddress) => void; onDraft: (to: ShipTo) => void; initial: ShippingAddress | null }) {
-  const [form, setForm] = useState(initial ?? { name: "", line1: "", line2: "", city: "", state: "", postal_code: "", country: "US" });
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [touched, setTouched] = useState(false);
-  // The cart quotes shipping as soon as there's a country and ZIP.
-  useEffect(() => onDraft({ country: form.country, postal_code: form.postal_code }), [form.country, form.postal_code]); // eslint-disable-line react-hooks/exhaustive-deps
-  const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const next = { ...form, [k]: e.target.value };
-    setForm(next);
-    if (touched) setErrors(validate(next));
-  };
-
-  const handleSubmit = () => {
-    const e = validate(form);
-    setErrors(e);
-    setTouched(true);
-    if (Object.keys(e).length === 0) onComplete(form);
-  };
-
-  const fieldStyle = (k: string) => errors[k] ? { ...FORM_FIELD_STYLE, borderColor: "var(--ark-fault)" } : FORM_FIELD_STYLE;
-
-  return (
-    <div className="flex flex-col gap-4">
-      <div>
-        <label htmlFor="ship-name" style={FORM_LABEL_STYLE}>Full name</label>
-        <input id="ship-name" autoComplete="name" className={FORM_FIELD_CLASS} style={fieldStyle("name")} placeholder="First and last name" value={form.name} onChange={set("name")} />
-        {errors.name && <p style={FIELD_ERROR_STYLE}>{errors.name}</p>}
-      </div>
-      <div>
-        <label htmlFor="ship-line1" style={FORM_LABEL_STYLE}>Address line 1</label>
-        <input id="ship-line1" autoComplete="address-line1" className={FORM_FIELD_CLASS} style={fieldStyle("line1")} placeholder="123 Main St" value={form.line1} onChange={set("line1")} />
-        {errors.line1 && <p style={FIELD_ERROR_STYLE}>{errors.line1}</p>}
-      </div>
-      <div>
-        <label htmlFor="ship-line2" style={FORM_LABEL_STYLE}>Address line 2</label>
-        <input id="ship-line2" autoComplete="address-line2" className={FORM_FIELD_CLASS} style={FORM_FIELD_STYLE} placeholder="Apt, suite, etc. (optional)" value={form.line2} onChange={set("line2")} />
-      </div>
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label htmlFor="ship-city" style={FORM_LABEL_STYLE}>City</label>
-          <input id="ship-city" autoComplete="address-level2" className={FORM_FIELD_CLASS} style={fieldStyle("city")} placeholder="City" value={form.city} onChange={set("city")} />
-          {errors.city && <p style={FIELD_ERROR_STYLE}>{errors.city}</p>}
-        </div>
-        <div>
-          <label htmlFor="ship-state" style={FORM_LABEL_STYLE}>State / Province</label>
-          <input id="ship-state" autoComplete="address-level1" className={FORM_FIELD_CLASS} style={fieldStyle("state")} placeholder="CA" value={form.state} onChange={set("state")} />
-          {errors.state && <p style={FIELD_ERROR_STYLE}>{errors.state}</p>}
-        </div>
-      </div>
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label htmlFor="ship-postal_code" style={FORM_LABEL_STYLE}>ZIP / Postal code</label>
-          <input id="ship-postal_code" autoComplete="postal-code" className={FORM_FIELD_CLASS} style={fieldStyle("postal_code")} placeholder="90210" value={form.postal_code} onChange={set("postal_code")} />
-          {errors.postal_code && <p style={FIELD_ERROR_STYLE}>{errors.postal_code}</p>}
-        </div>
-        <div>
-          <label htmlFor="ship-country" style={FORM_LABEL_STYLE}>Country</label>
-          <select id="ship-country" autoComplete="country" className={FORM_FIELD_CLASS} style={fieldStyle("country")} value={form.country} onChange={set("country")}>
-            {COUNTRY_OPTIONS.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
-          </select>
-          {errors.country && <p style={FIELD_ERROR_STYLE}>{errors.country}</p>}
-        </div>
-      </div>
-      <Button className="w-full mt-2" size="lg" onClick={handleSubmit}>
-        Continue to payment <ArrowRight size={14} />
-      </Button>
-    </div>
-  );
-}
-
-function StripeCheckout({ items, total, onDraft }: { items: CartLine[]; total: number; onDraft: (to: ShipTo) => void }) {
-  const [step, setStep] = useState<"shipping" | "payment">("shipping");
-  const [shipping, setShipping] = useState<ShippingAddress | null>(null);
-  const [clientSecret, setClientSecret] = useState("");
-  const [amount, setAmount] = useState(0);
-  const [error, setError] = useState("");
-
-  // The payment is created for one exact cart. If the cart changes, start the payment step over.
-  const itemsKey = JSON.stringify(items);
-  useEffect(() => {
-    setClientSecret("");
-    setError("");
-    setStep((s) => (s === "payment" ? "shipping" : s));
-  }, [itemsKey]);
-
-  const handleShippingComplete = (data: ShippingAddress) => {
-    setShipping(data);
-    setStep("payment");
-    fetch("/api/create-payment-intent", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        items: items.map(({ sku, qty }) => ({ sku, qty })),
-        shipping: { name: data.name, address: { line1: data.line1, line2: data.line2, city: data.city, state: data.state, postal_code: data.postal_code, country: data.country } },
-      }),
-    })
-      .then((r) => r.json())
-      .then((d) => {
-        if (d.clientSecret) {
-          setClientSecret(d.clientSecret);
-          setAmount(d.amount);
-        } else setError(d.error || "Could not initialize checkout.");
-      })
-      .catch(() => setError("Could not connect to payment server."));
-  };
-
-  return (
-    <Panel className="ark-num p-7">
-      <div className="flex items-center justify-between mb-5">
-        <span style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: "1.25rem", color: "var(--ark-ink)" }}>
-          {step === "shipping" ? "Shipping" : "Payment"}
-        </span>
-        <span className="inline-flex items-center gap-1.5" style={{ fontFamily: BODY, fontSize: "0.75rem", fontWeight: 600, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--ark-muted)" }}>
-          <Lock size={12} /> {step === "shipping" ? "Step 1 of 2" : "Step 2 of 2"}
-        </span>
-      </div>
-
-      {step === "shipping" ? (
-        <ShippingForm onComplete={handleShippingComplete} onDraft={onDraft} initial={shipping} />
-      ) : error ? (
-        <div className="rounded-lg px-4 py-3 border" style={{ background: "rgba(255,255,255,0.06)", borderColor: "rgba(255,255,255,0.14)", color: "#fca5a5", fontFamily: BODY, fontSize: "0.85rem" }}>
-          {error}
-          <div className="mt-2">
-            <button onClick={() => { setError(""); setStep("shipping"); }} style={{ fontFamily: BODY, fontSize: "0.78rem", color: "var(--ark-signal)", background: "none", border: "none", padding: 0, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: "2px" }}>
-              Edit address and try again
-            </button>
-          </div>
-        </div>
-      ) : clientSecret && STRIPE_KEY ? (
-        <>
-          {shipping && (
-            <div className="mb-5 rounded-lg px-4 py-3" style={{ background: "rgba(255,255,255,0.04)", fontFamily: BODY, fontSize: "0.85rem", color: "var(--ark-ink-dim)" }}>
-              <span style={{ fontWeight: 600, color: "var(--ark-ink)" }}>{shipping.name}</span>
-              <br />{shipping.line1}{shipping.line2 ? `, ${shipping.line2}` : ""}
-              <br />{shipping.city}, {shipping.state} {shipping.postal_code}{shipping.country !== "US" && `, ${countryName(shipping.country)}`}
-              <div className="mt-2">
-                <button onClick={() => { setStep("shipping"); setClientSecret(""); }} style={{ fontFamily: BODY, fontSize: "0.78rem", color: "var(--ark-signal)", background: "none", border: "none", padding: 0, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: "2px" }}>
-                  Edit address
-                </button>
-              </div>
-            </div>
-          )}
-          <Elements stripe={getStripe()} options={{ clientSecret, appearance: { theme: "night", variables: { colorPrimary: "#3b82f6", colorBackground: "#161616", borderRadius: "8px" } } }}>
-            <CheckoutForm amount={amount} />
-          </Elements>
-        </>
-      ) : (
-        <div className="flex items-center justify-center py-10" style={{ color: "var(--ark-muted)", fontFamily: BODY, fontSize: "0.9rem" }}>
-          Loading payment form...
-        </div>
-      )}
-
-      <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-        {/* Stripe's official badge, from stripe.com/newsroom/brand-assets */}
-        <img src="/powered-by-stripe.svg" alt="Powered by Stripe" width={190} height={43} />
-        <span style={{ fontFamily: BODY, fontSize: "0.78rem", color: "var(--ark-faint)" }}>{usd(total)} USD</span>
-      </div>
-    </Panel>
-  );
-}
-
 const listNumbers = (ns: number[]) => {
   const tags = ns.map((n) => `#${n}`);
   return tags.length < 2 ? tags.join("") : `${tags.slice(0, -1).join(", ")} and ${tags[tags.length - 1]}`;
@@ -774,26 +537,75 @@ function QtyStepper({ sku, qty }: { sku: Sku; qty: number }) {
 const SKU_ORDER = Object.keys(CATALOG) as Sku[];
 
 /* shipping: cents, undefined until there's an address, null if we can't ship there. */
-function CartPanel({ shipping }: { shipping: number | null | undefined }) {
+const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+
+/* Eases the total from its old value to the new one, so a change (free shipping, the case
+   discount) is something you see happen. */
+function useTween(target: number, ms = 500) {
+  const [value, setValue] = useState(target);
+  const from = useRef(target);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      from.current = target;
+      setValue(target);
+      return;
+    }
+    const a = from.current;
+    const t0 = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - t0) / ms);
+      const v = Math.round(a + (target - a) * (1 - (1 - p) ** 3));
+      from.current = v;
+      setValue(v);
+      if (p < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [target, ms]);
+  return value;
+}
+
+const IN_THE_BOX = ["BlackBox, Rev C", "Colour-coded harness", "USB-C cable", "Free desktop app"];
+
+/* `shipping`: cents, 0 when free, undefined until there's an address to price, null if we can't
+   ship there. `postage`: what the label costs us, once known, so free shipping has a number. */
+function OrderSummary({ shipping, postage }: { shipping: number | null | undefined; postage: number | undefined }) {
   const { lines, subtotal, discount, has } = useCart();
-  const total = subtotal - discount + (shipping ?? 0) / 100;
-  const row = (label: string, value: string) => (
+  const total = useTween(Math.round((subtotal - discount) * 100) + (shipping ?? 0));
+  const freeShip = shipping === 0;
+  const saved = Math.round(discount * 100) + (freeShip && postage ? postage : 0);
+  const caseColour = has("case-white") && !has("case-black") ? "white" : "black";
+  const row = (label: string, value: string, accent = false) => (
     <div className="flex items-baseline justify-between py-1">
-      <span style={{ fontFamily: BODY, fontSize: "0.9rem", color: "var(--ark-muted)" }}>{label}</span>
-      <span style={{ fontFamily: BODY, fontSize: "0.95rem", color: "var(--ark-ink)" }}>{value}</span>
+      <span style={{ fontFamily: BODY, fontSize: "0.95rem", color: "var(--ark-muted)" }}>{label}</span>
+      <span style={{ fontFamily: BODY, fontSize: "0.98rem", fontWeight: accent ? 700 : 400, color: accent ? "#86efac" : "var(--ark-ink)" }}>{value}</span>
     </div>
   );
   return (
-    <Panel className="ark-num p-6">
-      <ul>
+    <div className="ark-num relative overflow-hidden rounded-2xl" style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02))", border: "1px solid var(--ark-line)" }}>
+      {/* The product, lit from behind. It's the same board as the hero, so it glides in from the page you ordered on. */}
+      <div aria-hidden className="absolute inset-x-0 top-0 h-80 pointer-events-none" style={{ background: "radial-gradient(55% 65% at 50% 45%, rgba(37,99,235,0.42), transparent 72%)" }} />
+      <div className="relative flex justify-center px-6 pt-8 pb-2">
+        <img
+          src={has("blackbox") ? "/hero/blackbox-angle-1000.webp" : `/products/case/${caseColour}-front-right${caseColour === "black" ? "-cutout.webp" : ".jpg"}`}
+          alt=""
+          width={1000}
+          height={753}
+          className={`ark-float w-[62%] sm:w-[82%] max-w-[24rem] h-auto ${has("blackbox") ? "" : "rounded-xl"}`}
+          style={{ rotate: "-5deg", filter: "drop-shadow(0 28px 36px rgba(0,0,0,0.6))", viewTransitionName: has("blackbox") ? "blackbox" : undefined }}
+        />
+      </div>
+
+      <ul className="relative px-6">
         {[...lines].sort((a, b) => SKU_ORDER.indexOf(a.sku) - SKU_ORDER.indexOf(b.sku)).map(({ sku, qty }) => {
           const item = CATALOG[sku];
           return (
-            <li key={sku} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4 first:pt-0 border-b last:border-b-0" style={{ borderColor: "var(--ark-line-soft)" }}>
-              <img src={item.image} alt="" width={80} height={45} className="w-20 h-[45px] object-cover rounded-md flex-shrink-0" style={{ border: "1px solid var(--ark-line)" }} />
+            <li key={sku} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4 border-b" style={{ borderColor: "var(--ark-line-soft)" }}>
+              <img src={item.image} alt="" width={64} height={36} className="w-16 h-9 object-cover rounded-md flex-shrink-0" style={{ border: "1px solid var(--ark-line)" }} />
               <div className="min-w-0 flex-1">
-                <div style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: "1.05rem", color: "var(--ark-ink)" }}>{item.name}</div>
-                <div style={{ fontFamily: BODY, fontSize: "0.82rem", color: "var(--ark-muted)" }}>{item.variant ? `${item.variant} · ` : ""}{usd(item.price)} each</div>
+                <div style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: "1.15rem", color: "var(--ark-ink)" }}>{item.name}</div>
+                <div style={{ fontFamily: BODY, fontSize: "0.85rem", color: "var(--ark-muted)" }}>{item.variant ? `${item.variant} · ` : ""}{usd(item.price)} each</div>
               </div>
               <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end">
                 <QtyStepper sku={sku} qty={qty} />
@@ -806,21 +618,42 @@ function CartPanel({ shipping }: { shipping: number | null | undefined }) {
           );
         })}
       </ul>
-      <div className="mt-2 pt-3" style={{ borderTop: "1px solid var(--ark-line)" }}>
+
+      <div className="relative px-6 pt-4">
         {row("Subtotal", usd(subtotal))}
-        {discount > 0 && row("Case with BlackBox", `-${usd(discount)}`)}
-        {row("Shipping", shipping === undefined ? "Enter your address" : shipping === null ? "Not available" : shipping === 0 ? "Free" : usd(shipping / 100))}
+        {discount > 0 && row("Case with BlackBox", `-${usd(discount)}`, true)}
+        {row("Shipping", shipping === undefined ? "Enter your address" : shipping === null ? "Not available" : freeShip ? "Free" : money(shipping), freeShip)}
       </div>
-      <div className="mt-3 pt-3 flex items-baseline justify-between" style={{ borderTop: "1px solid var(--ark-line-soft)" }}>
-        <span style={{ fontFamily: BODY, fontSize: "0.9rem", color: "var(--ark-muted)" }}>{typeof shipping === "number" ? "Total" : "Total before shipping"}</span>
-        <span style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: "1.5rem", color: "var(--ark-ink)" }}>{usd(total)}</span>
+
+      {(saved > 0 || freeShip) && (
+        <div className="ark-save relative mx-6 mt-4 rounded-xl px-4 py-3" style={{ fontFamily: BODY, fontSize: "0.95rem", lineHeight: 1.5, color: "var(--ark-ink)" }}>
+          {saved > 0 ? (
+            <>
+              You're saving <strong style={{ color: "#86efac" }}>{money(saved)}</strong>
+              {discount > 0 && freeShip && postage ? `: ${usd(discount)} on the case, and we cover the ${money(postage)} postage.` : discount > 0 && freeShip ? ` on the case, and shipping's on us.` : discount > 0 ? " on the case." : ". We cover the postage."}
+            </>
+          ) : (
+            "Shipping's on us."
+          )}
+        </div>
+      )}
+
+      <div className="relative mx-6 mt-5 py-5 flex items-baseline justify-between" style={{ borderTop: "1px solid var(--ark-line)" }}>
+        <span style={{ fontFamily: BODY, fontSize: "1rem", color: "var(--ark-ink-dim)" }}>{typeof shipping === "number" ? "Total" : "Total before shipping"}</span>
+        <span aria-live="polite" style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: "clamp(2.2rem, 4vw, 2.8rem)", lineHeight: 1, color: "var(--ark-ink)" }}>{money(total)}</span>
       </div>
-      <p style={{ fontFamily: BODY, fontSize: "0.8rem", color: "var(--ark-muted)", marginTop: "0.4rem" }}>
-        {has("blackbox") && FREE_US_SHIPPING
-          ? "Free shipping in the US. Everywhere else, it's USPS postage from Phoenix, Arizona."
-          : "Shipping is USPS postage from Phoenix, Arizona, worked out from your address."}
-      </p>
-    </Panel>
+
+      {has("blackbox") && (
+        <div className="relative px-6 pb-6">
+          <p className="mb-2.5" style={{ fontFamily: BODY, fontSize: "0.9rem", fontWeight: 600, color: "var(--ark-ink-dim)" }}>In the box</p>
+          <ul className="flex flex-wrap gap-2">
+            {[...IN_THE_BOX, ...(has("case-white") || has("case-black") ? ["BlackBox Case"] : [])].map((t) => (
+              <li key={t} className="rounded-full px-3 py-1.5" style={{ fontFamily: BODY, fontSize: "0.85rem", color: "var(--ark-ink)", background: "rgba(255,255,255,0.05)", border: "1px solid var(--ark-line)" }}>{t}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -877,7 +710,7 @@ function EmptyCart({ onCase }: { onCase: () => void }) {
 }
 
 function PurchasePage({ onHome, onCase }: { onHome: () => void; onCase: () => void }) {
-  const { lines, qty, subtotal, discount, count, has } = useCart();
+  const { qty, subtotal, discount, count, has } = useCart();
   const hasCase = has("case-white") || has("case-black");
   const [shipTo, setShipTo] = useState<ShipTo | null>(null);
   // No quote until a ZIP is in for US addresses; the server prices the same way when the order is placed.
@@ -887,6 +720,8 @@ function PurchasePage({ onHome, onCase }: { onHome: () => void; onCase: () => vo
     : !shipTo || (DOMESTIC.has(shipTo.country) && !/^\d{5}/.test(shipTo.postal_code.trim()))
       ? undefined
       : quoteShipping(qty, shipTo)?.cents ?? null;
+  // What the label costs us, once there's a ZIP to price it (so "free" has a number).
+  const postage = shipTo && (!DOMESTIC.has(shipTo.country) || /^\d{5}/.test(shipTo.postal_code.trim())) ? quoteShipping(qty, shipTo)?.cents : undefined;
   // Stripe redirects back here after payment with ?payment_intent=…&redirect_status=…
   const [returned] = useState(() => {
     const q = new URLSearchParams(window.location.search);
@@ -912,39 +747,59 @@ function PurchasePage({ onHome, onCase }: { onHome: () => void; onCase: () => vo
   return (
     <main className="ark-screen relative min-h-screen px-6 pt-36 lg:pt-44 pb-24" style={{ background: "var(--ark-bg)" }}>
       <div className="max-w-6xl mx-auto">
-        <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-10 items-start">
-          <Reveal>
-            <h1 className="ark-title">
-              Order
-            </h1>
-            {!returned && (
-              <p style={{ fontFamily: BODY, fontSize: "1.05rem", color: "var(--ark-ink-dim)", lineHeight: 1.8, maxWidth: "36rem" }}>
-                {count ? "Review your cart, then check out securely with Stripe." : "Your cart is empty. Add something to get started."}
-              </p>
-            )}
-            {!returned &&
-              (count ? (
-                <div className="mt-8 grid gap-5 max-w-xl">
-                  <CartPanel shipping={shipping} />
+        {returned ? (
+          <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-10 items-start">
+            <h1 className="ark-title">Your order</h1>
+            <OrderConfirmation id={returned.id} status={returned.status} />
+          </div>
+        ) : count ? (
+          <>
+            <h1 className="ark-title">Almost yours.</h1>
+            <p style={{ fontFamily: BODY, fontSize: "1.1rem", color: "var(--ark-ink-dim)", lineHeight: 1.7, maxWidth: "36rem" }}>
+              {has("blackbox") && FREE_US_SHIPPING ? "Free shipping in the US. Ships from Phoenix, Arizona." : "Ships from Phoenix, Arizona."}
+            </p>
+            {/* Phones read top to bottom: summary, the case offer, checkout, then the Founder's Edition. */}
+            <div className="mt-10 grid lg:grid-cols-[1fr_1.08fr] gap-6 lg:gap-x-12 items-start">
+              <div className="lg:col-start-1 lg:row-start-1">
+                <OrderSummary shipping={shipping} postage={postage} />
+              </div>
+              {(has("blackbox") && !hasCase) || hasCase ? (
+                <div className="lg:col-start-1 lg:row-start-2">
                   {has("blackbox") && !hasCase && <CaseUpsell onCase={onCase} />}
                   {hasCase && (
-                    <p className="inline-flex items-center gap-2" style={{ fontFamily: BODY, fontSize: "0.88rem", color: "var(--ark-muted)" }}>
+                    <p className="inline-flex items-center gap-2" style={{ fontFamily: BODY, fontSize: "0.9rem", color: "var(--ark-muted)" }}>
                       <Package size={15} /> Cases are 3D printed to order, so allow a few extra days.
                     </p>
                   )}
-                  {has("blackbox") && <FoundersEdition compact />}
                 </div>
-              ) : (
-                <div className="mt-8 max-w-xl">
-                  <EmptyCart onCase={onCase} />
+              ) : null}
+              <div className="lg:col-start-2 lg:row-start-1 lg:row-span-3">
+                <Panel className="ark-checkout relative overflow-hidden p-6 sm:p-8">
+                  <Suspense fallback={<p className="py-16 text-center" style={{ fontFamily: BODY, color: "var(--ark-muted)" }}>Loading secure checkout...</p>}>
+                    <Checkout qty={qty} totalCents={Math.round((subtotal - discount) * 100) + (shipping ?? 0)} canShip={shipping !== null} onAddress={setShipTo} />
+                  </Suspense>
+                  <div className="mt-6 flex justify-center">
+                    {/* Stripe's official badge, from stripe.com/newsroom/brand-assets */}
+                    <img src="/powered-by-stripe.svg" alt="Powered by Stripe" width={190} height={43} />
+                  </div>
+                </Panel>
+              </div>
+              {has("blackbox") && (
+                <div className="lg:col-start-1 lg:row-start-3">
+                  <FoundersEdition compact />
                 </div>
-              ))}
-          </Reveal>
-
-          <Reveal delay={0.1}>
-            {returned ? <OrderConfirmation id={returned.id} status={returned.status} /> : count > 0 ? <StripeCheckout items={lines} total={subtotal - discount + (shipping ?? 0) / 100} onDraft={setShipTo} /> : null}
-          </Reveal>
-        </div>
+              )}
+            </div>
+          </>
+        ) : (
+          <>
+            <h1 className="ark-title">Order</h1>
+            <p style={{ fontFamily: BODY, fontSize: "1.05rem", color: "var(--ark-ink-dim)", lineHeight: 1.8, maxWidth: "36rem" }}>Your cart is empty. Add something to get started.</p>
+            <div className="mt-8 max-w-xl">
+              <EmptyCart onCase={onCase} />
+            </div>
+          </>
+        )}
       </div>
       {nuke && (
         <div style={{ position: "fixed", bottom: 24, right: 24, zIndex: 9999, animation: "ark-pulse 1.9s ease-in-out infinite" }}>

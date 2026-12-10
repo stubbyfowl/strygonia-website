@@ -282,6 +282,41 @@ html.a11y-mode .ark-scope,
 html.a11y-mode .ark-medallion,
 html.a11y-mode .ark-chrome { display: none !important; }
 
+/* ── Checkout ── */
+/* The board in the order summary drifts gently, like it's waiting to be picked up. */
+.ark-float { animation: ark-float 6s ease-in-out infinite; }
+@keyframes ark-float { 50% { transform: translateY(-10px); } }
+
+/* Step markers: a number until that part is filled in, then a green tick that pops in. */
+.ark-step { color: var(--ark-ink-dim); border: 1px solid var(--ark-line); background: rgba(255,255,255,0.03); transition: background 0.25s, border-color 0.25s, color 0.25s; }
+.ark-step.is-done { color: #052e16; background: #4ade80; border-color: #4ade80; animation: ark-step-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes ark-step-pop { from { transform: scale(0.6); } }
+
+/* Pay: the brightest thing on the page. Once every step is done, a sheen sweeps across it. */
+.ark-pay {
+  position: relative; overflow: hidden; cursor: pointer; border: none;
+  background: linear-gradient(135deg, #2563eb 0%, #3b82f6 55%, #60a5fa 100%);
+  box-shadow: 0 12px 32px rgba(37,99,235,0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+  transition: transform 0.15s, box-shadow 0.2s, filter 0.2s;
+}
+.ark-pay:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); box-shadow: 0 16px 40px rgba(37,99,235,0.5), inset 0 1px 0 rgba(255,255,255,0.3); }
+.ark-pay:active:not(:disabled) { transform: translateY(0); }
+.ark-pay:disabled { cursor: default; opacity: 0.55; }
+.ark-pay.is-ready::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.35) 50%, transparent 65%);
+  transform: translateX(-100%); animation: ark-sheen 2.6s ease-in-out 0.3s infinite;
+}
+@keyframes ark-sheen { 60%, 100% { transform: translateX(100%); } }
+
+.ark-save { background: rgba(34,197,94,0.08); border: 1px solid rgba(134,239,172,0.28); }
+
+/* A thin lit edge along the top of the checkout panel. */
+.ark-checkout::before {
+  content: ""; position: absolute; left: 10%; right: 10%; top: 0; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(96,165,250,0.9), transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ark-marquee-track,
   [class*="ark-"] { animation: none !important; }
