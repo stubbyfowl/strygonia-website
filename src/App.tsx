@@ -390,7 +390,7 @@ function CaseRow({ onOpen }: { onOpen: () => void }) {
       </PageLink>
       <div>
         <h3 style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: "clamp(1.9rem, 3.4vw, 2.8rem)", lineHeight: 0.98, color: "var(--ark-ink)", marginBottom: "1rem" }}>BlackBox Case</h3>
-        <p style={{ fontFamily: BODY, fontSize: "1.05rem", color: "var(--ark-muted)", marginBottom: "1rem" }}>A snug two-piece case for BlackBox. {usd(CATALOG["case-black"].price)}.</p>
+        <p style={{ fontFamily: BODY, fontSize: "1.05rem", color: "var(--ark-muted)", marginBottom: "1rem" }}>A snug two-piece case for BlackBox. {usd(CATALOG["case-black"].price)}, or {usd(CASE_WITH_BLACKBOX_PRICE)} with a BlackBox.</p>
         <p style={{ fontFamily: BODY, fontSize: "1.02rem", color: "var(--ark-ink-dim)", lineHeight: 1.75, maxWidth: "34rem", marginBottom: "2rem" }}>
           In Arctic White or Stealth Black. Every port, all four LEDs and the TRIGGER button still work with it on, and it's held together by BlackBox's own four mounting holes.
         </p>
@@ -868,7 +868,7 @@ function EmptyCart({ onCase }: { onCase: () => void }) {
           <span style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: "1.15rem", color: "var(--ark-ink)" }}>BlackBox Case</span>
           <span style={{ fontFamily: BODY, fontWeight: 600, color: "var(--ark-ink)" }}>{usd(CATALOG["case-black"].price)}</span>
         </div>
-        <p style={{ fontFamily: BODY, fontSize: "0.78rem", fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ark-muted)", margin: "0.8rem 0 0.5rem" }}>Add in</p>
+        <p style={{ fontFamily: BODY, fontSize: "0.85rem", color: "var(--ark-ink-dim)", margin: "0.3rem 0 0.8rem" }}>Or {usd(CASE_WITH_BLACKBOX_PRICE)} with a BlackBox.</p>
         <CaseColourPicker value={null} onChange={addCase} />
         <button type="button" onClick={onCase} className="ark-focus mt-3" style={{ fontFamily: BODY, fontSize: "0.85rem", color: "var(--ark-signal)", textDecoration: "underline", textUnderlineOffset: "2px", background: "none", border: "none", padding: 0, cursor: "pointer" }}>See the case</button>
       </Panel>
@@ -1665,7 +1665,7 @@ const META: Record<Page, [title: string, description: string]> = {
   downloads: ["Download the BlackBox Desktop App | Strygonia", "Download the BlackBox Desktop App for Mac, Windows and Linux, plus the latest BlackBox firmware. App v6, with install notes and checksums."],
   contact: ["Contact Strygonia", "Questions about BlackBox, partnership inquiries, or anything else. Email contact@strygonia.com or find us on Instagram."],
   purchase: ["Order BlackBox | Strygonia", "Order BlackBox for $199 with free US shipping. Add the BlackBox Case for $10 (Arctic White or Stealth Black). The first 10 units are the Founder's Edition."],
-  case: ["BlackBox Case | Strygonia", "A snug two-piece case for BlackBox in Arctic White or Stealth Black. Every port stays usable, the four LEDs shine through, and it's held together by BlackBox's own mounting holes. $25."],
+  case: ["BlackBox Case | Strygonia", "A snug two-piece case for BlackBox in Arctic White or Stealth Black. Every port stays usable, the four LEDs shine through, and it's held together by BlackBox's own mounting holes. $25, or $10 with a BlackBox."],
   careers: ["Careers | Strygonia", "Join Strygonia. We're building the next generation of bench instruments for embedded engineers."],
   privacy: ["Privacy Policy | Strygonia", "How Strygonia collects, uses, and protects your personal information."],
   terms: ["Terms of Service | Strygonia", "The terms that govern use of the Strygonia website and purchases of Strygonia products."],
