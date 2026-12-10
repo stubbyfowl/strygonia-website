@@ -60,7 +60,8 @@ export function scrollToId(id: string, offset = 84, instant = false) {
     window.__lenis.resize();
     window.__lenis.scrollTo(el, { offset: -offset, immediate: instant });
   } else {
-    const y = el.getBoundingClientRect().top + window.scrollY - offset;
+    // Lenis honours scroll-margin; match it here.
+    const y = el.getBoundingClientRect().top + window.scrollY - offset - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
     window.scrollTo({ top: y, behavior: instant ? "auto" : "smooth" });
   }
 }
