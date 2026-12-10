@@ -1817,7 +1817,7 @@ export default function App() {
       ) : page === "specs" ? (
         <SpecsPage onHome={goHome} onReserve={() => buyBlackBox()} />
       ) : page === "examples" ? (
-        <ExamplesPage onOrder={() => buyBlackBox()} onContact={goContact} />
+        <ExamplesPage onOrder={() => buyBlackBox()} onContact={goContact} onDownloads={goDownloads} />
       ) : page === "downloads" ? (
         <DownloadsPage onHome={goHome} onReserve={() => buyBlackBox()} />
       ) : page === "careers" ? (

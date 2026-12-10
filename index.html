@@ -85,42 +85,72 @@
       }
     </script>
     <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "Product",
-        "name": "BlackBox",
-        "description": "A hardware flight recorder for embedded engineers. Clips onto breadboards, Raspberry Pi, or custom PCBs to continuously record voltage, current, UART, resets, and GPIO in a rolling buffer.",
-        "sku": "SG-BB1",
-        "image": "https://www.strygonia.com/opengraph.jpg",
-        "brand": { "@type": "Brand", "name": "Strygonia" },
-        "offers": {
-          "@type": "Offer",
-          "price": "199.00",
-          "priceCurrency": "USD",
-          "availability": "https://schema.org/InStock",
-          "url": "https://www.strygonia.com/purchase"
-        },
-        "category": "Electronics > Test & Measurement",
-        "url": "https://www.strygonia.com/products/blackbox"
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "BlackBox",
+  "description": "A hardware flight recorder for embedded engineers. Clips onto breadboards, Raspberry Pi, or custom PCBs and continuously records voltage, current, UART, resets, and GPIO to microSD, so you can rewind to the moment your board failed.",
+  "sku": "SG-BB1",
+  "image": "https://www.strygonia.com/opengraph.jpg",
+  "brand": {
+    "@type": "Brand",
+    "name": "Strygonia"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "199.00",
+    "priceCurrency": "USD",
+    "availability": "https://schema.org/InStock",
+    "url": "https://www.strygonia.com/purchase",
+    "shippingDetails": {
+      "@type": "OfferShippingDetails",
+      "shippingRate": {
+        "@type": "MonetaryAmount",
+        "value": "0",
+        "currency": "USD"
+      },
+      "shippingDestination": {
+        "@type": "DefinedRegion",
+        "addressCountry": "US"
       }
+    },
+    "hasMerchantReturnPolicy": {
+      "@type": "MerchantReturnPolicy",
+      "applicableCountry": "US",
+      "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted",
+      "merchantReturnLink": "https://www.strygonia.com/returns"
+    }
+  },
+  "category": "Electronics > Test & Measurement",
+  "url": "https://www.strygonia.com/products/blackbox"
+}
     </script>
     <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "Product",
-        "name": "BlackBox Case",
-        "description": "A snug two-piece case for BlackBox in Arctic White or Stealth Black. Every port stays usable, the four status LEDs shine through the lid, and it's held together by BlackBox's own four mounting holes.",
-        "image": "https://www.strygonia.com/products/case/black-front-right.jpg",
-        "brand": { "@type": "Brand", "name": "Strygonia" },
-        "offers": {
-          "@type": "Offer",
-          "price": "25.00",
-          "priceCurrency": "USD",
-          "availability": "https://schema.org/MadeToOrder",
-          "url": "https://www.strygonia.com/products/case"
-        },
-        "url": "https://www.strygonia.com/products/case"
-      }
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "BlackBox Case",
+  "description": "A snug two-piece case for BlackBox in Arctic White or Stealth Black. Every port stays usable, the four status LEDs shine through the lid, and it's held together by BlackBox's own four mounting holes.",
+  "image": "https://www.strygonia.com/products/case/black-front-right.jpg",
+  "brand": {
+    "@type": "Brand",
+    "name": "Strygonia"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "25.00",
+    "priceCurrency": "USD",
+    "availability": "https://schema.org/MadeToOrder",
+    "url": "https://www.strygonia.com/products/case",
+    "hasMerchantReturnPolicy": {
+      "@type": "MerchantReturnPolicy",
+      "applicableCountry": "US",
+      "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted",
+      "merchantReturnLink": "https://www.strygonia.com/returns"
+    }
+  },
+  "url": "https://www.strygonia.com/products/case"
+}
     </script>
     <script type="application/ld+json">
       {

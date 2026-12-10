@@ -114,7 +114,7 @@ export function ExamplesTeaser({ onExample, onAll, onOrder, onContact }: { onExa
   );
 }
 
-export function ExamplesPage({ onOrder, onContact }: { onOrder: () => void; onContact: () => void }) {
+export function ExamplesPage({ onOrder, onContact, onDownloads }: { onOrder: () => void; onContact: () => void; onDownloads: () => void }) {
   const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   return (
     <main className="ark-screen relative min-h-screen px-6 pt-36 lg:pt-44 pb-24" style={{ background: "var(--ark-bg)" }}>
@@ -144,6 +144,16 @@ export function ExamplesPage({ onOrder, onContact }: { onOrder: () => void; onCo
         {EXAMPLES.map((ex, i) => (
           <ExampleSection key={ex.id} example={ex} index={i} onOrder={onOrder} />
         ))}
+
+        <section className="py-20" style={{ borderTop: "1px solid var(--ark-line-soft)" }}>
+          <h2 className="ark-heading max-w-3xl">Rewind one in the real app.</h2>
+          <p className="mt-5 max-w-2xl" style={{ fontFamily: BODY, fontSize: "1.05rem", color: "var(--ark-ink-dim)", lineHeight: 1.75 }}>
+            The free BlackBox Desktop App comes with a demo recording: a Raspberry Pi weather station that browns out, much like example 2. Open it, choose Try the demo, and rewind it yourself. No hardware needed.
+          </p>
+          <OrderCTA onOrder={onOrder} className="mt-8">
+            <Button variant="light" size="lg" onClick={onDownloads}>Get the free app</Button>
+          </OrderCTA>
+        </section>
 
         <section className="py-20" style={{ borderTop: "1px solid var(--ark-line-soft)" }}>
           <h2 className="ark-heading max-w-3xl">Chasing something else?</h2>
