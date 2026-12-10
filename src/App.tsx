@@ -48,6 +48,7 @@ import { PRODUCTS, PRODUCT_IDS, type ProductId } from "@/constants/products";
 import { STRYGONIA_EMAIL } from "@/config/env";
 import { submitForm } from "@/lib/forms";
 import { HONEYPOT } from "@/components/Honeypot";
+import { ExamplesPage } from "@/components/ExamplesPage";
 import { CostCompare, Faq, HowItWorks, OrderCTA, Reassurance } from "@/components/Sales";
 import { FoundersEdition } from "@/components/FoundersEdition";
 import { useFounders } from "@/lib/founders";
@@ -121,11 +122,12 @@ function SocialLinkButtons({ compact = false }: { compact?: boolean }) {
 /* ── Navbar ───────────────────────────────────────────────────────── */
 type NavItem =
   | { label: string; kind: "section"; section: string }
-  | { label: string; kind: "page"; page: "specs" | "downloads" }
+  | { label: string; kind: "page"; page: "examples" | "specs" | "downloads" }
   | { label: string; kind: "product"; id: ProductId };
 
 const NAV_LINKS: NavItem[] = [
   { label: "BlackBox", kind: "product", id: "blackbox" },
+  { label: "Examples", kind: "page", page: "examples" },
   { label: "How it works", kind: "section", section: "how" },
   { label: "Specs", kind: "page", page: "specs" },
   { label: "Downloads", kind: "page", page: "downloads" },
@@ -167,7 +169,7 @@ function Navbar({
   onHome: () => void;
   onPurchase: () => void;
   onContact: () => void;
-  onPage: (page: "specs" | "downloads") => void;
+  onPage: (page: "examples" | "specs" | "downloads") => void;
   onProduct: (id: ProductId) => void;
   onSection: (section: string) => void;
 }) {
@@ -1572,6 +1574,7 @@ function Footer({
   onProduct,
   onSpecs,
   onDownloads,
+  onExamples,
   onPurchase,
   onCase,
   onSection,
@@ -1582,13 +1585,14 @@ function Footer({
   onProduct: (id: ProductId) => void;
   onSpecs: () => void;
   onDownloads: () => void;
+  onExamples: () => void;
   onPurchase: () => void;
   onCase: () => void;
   onSection: (section: string) => void;
 }) {
   const columns: FooterColumn[] = [
-    { title: "Products", links: [{ label: "BlackBox", href: PATHS.blackbox, action: () => onProduct("blackbox") }, { label: "BlackBox Case", href: PATHS.case, action: onCase }, { label: "Purchase", href: PATHS.purchase, action: onPurchase }] },
-    { title: "Explore", links: [{ label: "Specs", href: PATHS.specs, action: onSpecs }, { label: "Downloads", href: PATHS.downloads, action: onDownloads }, { label: "Team", href: "/#team", action: () => onSection("team") }] },
+    { title: "Products", links: [{ label: "BlackBox", href: PATHS.blackbox, action: () => onProduct("blackbox") }, { label: "BlackBox Case", href: PATHS.case, action: onCase }, { label: "Order", href: PATHS.purchase, action: onPurchase }] },
+    { title: "Explore", links: [{ label: "Examples", href: PATHS.examples, action: onExamples }, { label: "Specs", href: PATHS.specs, action: onSpecs }, { label: "Downloads", href: PATHS.downloads, action: onDownloads }, { label: "Team", href: "/#team", action: () => onSection("team") }] },
     { title: "Company", links: [{ label: "Contact", href: PATHS.contact, action: onContact }, { label: "Careers", href: PATHS.careers, action: onCareers }] },
     { title: "Legal", links: [{ label: "Privacy", href: PATHS.privacy, action: () => onLegalPage("privacy") }, { label: "Terms", href: PATHS.terms, action: () => onLegalPage("terms") }, { label: "Accessibility", href: PATHS.accessibility, action: () => onLegalPage("accessibility") }, { label: "Returns", href: PATHS.returns, action: () => onLegalPage("returns") }] },
   ];
@@ -1625,7 +1629,7 @@ function Footer({
 }
 
 /* ── Root ─────────────────────────────────────────────────────────── */
-type Page = "home" | "purchase" | "case" | "contact" | "specs" | "downloads" | "careers" | "privacy" | "terms" | "accessibility" | "returns" | ProductId;
+type Page = "home" | "purchase" | "case" | "contact" | "examples" | "specs" | "downloads" | "careers" | "privacy" | "terms" | "accessibility" | "returns" | ProductId;
 
 const SITE = "https://www.strygonia.com";
 
@@ -1633,6 +1637,7 @@ const PATHS: Record<Page, string> = {
   home: "/",
   blackbox: "/products/blackbox",
   specs: "/specs",
+  examples: "/examples",
   downloads: "/downloads",
   contact: "/contact",
   purchase: "/purchase",
@@ -1648,6 +1653,7 @@ const META: Record<Page, [title: string, description: string]> = {
   home: ["Strygonia | Bench Instruments for Embedded Engineers", "Strygonia builds precision bench instruments for hardware engineers. BlackBox is a hardware flight recorder that captures voltage, current, and serial data so you can rewind to the moment your board failed."],
   blackbox: ["BlackBox | Hardware Flight Recorder | Strygonia", "BlackBox clips onto your breadboard, Raspberry Pi, or PCB and continuously records voltage, current, UART, resets, and GPIO. When your board faults, scrub back through the timeline. $199."],
   specs: ["BlackBox Specifications | Strygonia", "Full technical specifications for BlackBox SG-BB1: ARM processor, high-side current sensing, rolling buffer storage, USB-C, and 6 input channels."],
+  examples: ["Examples: see BlackBox catch real bugs | Strygonia", "Five common ways embedded boards fail, from ESP32 brownouts to I2C hangs: which leads to clip on, what BlackBox records, and the fix. Rewind each recording yourself."],
   downloads: ["Download the BlackBox Desktop App | Strygonia", "Download the BlackBox Desktop App for Mac, Windows and Linux, plus the latest BlackBox firmware. App v6, with install notes and checksums."],
   contact: ["Contact Strygonia", "Questions about BlackBox, partnership inquiries, or anything else. Email contact@strygonia.com or find us on Instagram."],
   purchase: ["Order BlackBox | Strygonia", "Order BlackBox for $199 with free US shipping. Add the BlackBox Case for $10 (Arctic White or Stealth Black). The first 10 units are the Founder's Edition."],
@@ -1734,6 +1740,7 @@ export default function App() {
   const goContact = () => go("contact");
   const goSpecs = () => go("specs");
   const goDownloads = () => go("downloads");
+  const goExamples = () => go("examples");
   const goCareers = () => go("careers");
   const goLegal = (p: "privacy" | "terms" | "accessibility" | "returns") => go(p);
   const goProduct = (id: ProductId) => go(id);
@@ -1774,7 +1781,7 @@ export default function App() {
         <main>
           <Hero onHow={() => goSection("how")} onBuy={() => buyBlackBox()} />
           <ToolMarquee />
-          <HowItWorks onOrder={() => buyBlackBox()} />
+          <HowItWorks onOrder={() => buyBlackBox()} onExamples={goExamples} />
           <Products onProduct={goProduct} onReserve={() => buyBlackBox()} onCase={goCase} />
           <CostCompare onOrder={() => buyBlackBox()} />
           <div className="ark-dark">
@@ -1795,6 +1802,8 @@ export default function App() {
         <ContactPage onHome={goHome} />
       ) : page === "specs" ? (
         <SpecsPage onHome={goHome} onReserve={() => buyBlackBox()} />
+      ) : page === "examples" ? (
+        <ExamplesPage onOrder={() => buyBlackBox()} onContact={goContact} />
       ) : page === "downloads" ? (
         <DownloadsPage onHome={goHome} onReserve={() => buyBlackBox()} />
       ) : page === "careers" ? (
@@ -1819,6 +1828,7 @@ export default function App() {
         onProduct={goProduct}
         onSpecs={goSpecs}
         onDownloads={goDownloads}
+        onExamples={goExamples}
         onPurchase={goPurchase}
         onCase={goCase}
         onSection={goSection}

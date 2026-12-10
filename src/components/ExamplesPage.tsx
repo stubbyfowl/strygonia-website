@@ -1,0 +1,107 @@
+import { ExampleTimeline } from "@/components/ExampleTimeline";
+import { OrderCTA } from "@/components/Sales";
+import { EXAMPLES, type Example } from "@/constants/examples";
+import { Button } from "@/components/ui/button";
+
+const BODY = "var(--ark-body)";
+const DISPLAY = "var(--ark-display)";
+
+/* How BlackBox works, shown rather than told: real kinds of failure, the leads you'd clip on,
+   the recording you'd rewind, and what it told you. */
+
+function HookupList({ example }: { example: Example }) {
+  return (
+    <ul className="grid sm:grid-cols-2 gap-x-8 gap-y-2.5">
+      {example.hookup.map((h) => (
+        <li key={h.lead} className="flex items-start gap-2.5" style={{ fontFamily: BODY, fontSize: "0.95rem", color: "var(--ark-ink-dim)", lineHeight: 1.5 }}>
+          <span
+            aria-hidden
+            className="mt-1.5 inline-block w-2.5 h-2.5 rounded-full flex-shrink-0"
+            style={{ background: h.color, boxShadow: h.color === "#3f3f46" ? "0 0 0 1px #71717a" : undefined }}
+          />
+          <span>
+            <span style={{ fontFamily: "var(--ark-mono)", fontSize: "0.85rem", fontWeight: 600, color: "var(--ark-ink)" }}>{h.lead}</span>
+            {h.lead === "PWR THRU" ? ": " : " to "}
+            {h.to}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ExampleSection({ example, index, onOrder }: { example: Example; index: number; onOrder: () => void }) {
+  return (
+    <section id={example.id} className="scroll-mt-24 py-20 lg:py-24" style={{ borderTop: "1px solid var(--ark-line-soft)" }}>
+      <p style={{ fontFamily: BODY, fontSize: "0.9rem", fontWeight: 600, color: "var(--ark-signal)" }}>Example {index + 1}</p>
+      <h2 className="ark-heading mt-3 max-w-4xl">“{example.title}”</h2>
+      <p className="mt-5 max-w-3xl" style={{ fontFamily: BODY, fontSize: "1.05rem", color: "var(--ark-ink-dim)", lineHeight: 1.75 }}>{example.board}</p>
+
+      <h3 className="mt-10 mb-4" style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: "1.45rem", color: "var(--ark-ink)" }}>Hook it up</h3>
+      <HookupList example={example} />
+
+      <h3 className="mt-10 mb-2" style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: "1.45rem", color: "var(--ark-ink)" }}>What BlackBox recorded</h3>
+      <p className="mb-5 max-w-3xl" style={{ fontFamily: BODY, fontSize: "0.98rem", color: "var(--ark-ink-dim)", lineHeight: 1.7 }}>
+        BlackBox records until it happens. This is the recording you'd open afterwards. Press play, drag the line, or jump to a moment.
+      </p>
+      <ExampleTimeline example={example} />
+
+      <div className="mt-10 grid md:grid-cols-2 gap-6">
+        <div className="rounded-xl p-6" style={{ border: "1px solid var(--ark-line)" }}>
+          <p style={{ fontFamily: BODY, fontSize: "0.85rem", fontWeight: 600, color: "var(--ark-muted)" }}>What it told you</p>
+          <p className="mt-2" style={{ fontFamily: BODY, fontSize: "1.05rem", color: "var(--ark-ink)", lineHeight: 1.65 }}>{example.verdict}</p>
+        </div>
+        <div className="rounded-xl p-6" style={{ border: "1px solid rgba(96,165,250,0.35)", background: "rgba(37,99,235,0.08)" }}>
+          <p style={{ fontFamily: BODY, fontSize: "0.85rem", fontWeight: 600, color: "#93c5fd" }}>The fix</p>
+          <p className="mt-2" style={{ fontFamily: BODY, fontSize: "1.05rem", color: "var(--ark-ink)", lineHeight: 1.65 }}>{example.fix}</p>
+        </div>
+      </div>
+      <OrderCTA onOrder={onOrder} className="mt-10" />
+    </section>
+  );
+}
+
+export function ExamplesPage({ onOrder, onContact }: { onOrder: () => void; onContact: () => void }) {
+  const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  return (
+    <main className="ark-screen relative min-h-screen px-6 pt-36 lg:pt-44 pb-24" style={{ background: "var(--ark-bg)" }}>
+      <div className="max-w-6xl mx-auto">
+        <h1 className="ark-title">See it catch real bugs.</h1>
+        <p className="max-w-3xl" style={{ fontFamily: BODY, fontSize: "clamp(1.02rem, 1.4vw, 1.15rem)", color: "var(--ark-ink-dim)", lineHeight: 1.75 }}>
+          Most people get what BlackBox records. How it helps clicks once you watch it catch something. Here are five common ways boards fail: which leads you'd clip on, the recording you'd open afterwards, and what it told you.
+        </p>
+
+        <nav aria-label="Examples" className="mt-10 mb-16 flex flex-wrap gap-2.5">
+          {EXAMPLES.map((ex, i) => (
+            <a
+              key={ex.id}
+              href={`#${ex.id}`}
+              onClick={(e) => {
+                e.preventDefault();
+                jump(ex.id);
+              }}
+              className="ark-focus rounded-full px-4 py-2"
+              style={{ fontFamily: BODY, fontSize: "0.9rem", color: "var(--ark-ink)", border: "1px solid var(--ark-line)", background: "var(--ark-panel)" }}
+            >
+              {i + 1}. {ex.short}
+            </a>
+          ))}
+        </nav>
+
+        {EXAMPLES.map((ex, i) => (
+          <ExampleSection key={ex.id} example={ex} index={i} onOrder={onOrder} />
+        ))}
+
+        <section className="py-20" style={{ borderTop: "1px solid var(--ark-line-soft)" }}>
+          <h2 className="ark-heading max-w-3xl">Chasing something else?</h2>
+          <p className="mt-5 max-w-2xl" style={{ fontFamily: BODY, fontSize: "1.05rem", color: "var(--ark-ink-dim)", lineHeight: 1.75 }}>
+            Tell us what your board is doing. We'll tell you honestly whether BlackBox would catch it, and which leads to clip where.
+          </p>
+          <OrderCTA onOrder={onOrder} className="mt-8">
+            <Button variant="light" size="lg" onClick={onContact}>Ask about your board</Button>
+          </OrderCTA>
+        </section>
+      </div>
+    </main>
+  );
+}

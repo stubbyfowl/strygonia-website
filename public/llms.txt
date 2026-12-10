@@ -33,6 +33,7 @@ Compatible with: STM32, ESP32, Raspberry Pi, Arduino, KiCad projects, custom PCB
 
 - Homepage: https://www.strygonia.com/
 - BlackBox product page: https://www.strygonia.com/products/blackbox
+- Examples (how BlackBox catches real failures, step by step): https://www.strygonia.com/examples
 - Specifications: https://www.strygonia.com/specs
 - Downloads (BlackBox Desktop App and firmware): https://www.strygonia.com/downloads
 - Purchase (cart and checkout): https://www.strygonia.com/purchase
