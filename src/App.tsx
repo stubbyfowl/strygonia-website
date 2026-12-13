@@ -910,7 +910,7 @@ function CareersPage({ onHome }: { onHome: () => void }) {
     ["email", "Email", "you@example.com", "email", true],
     ["role", "Role of interest", "Firmware, mechanical, software...", "text", false],
   ] as const;
-  const openRoles = ["Embedded firmware (STM32, C)", "Desktop software (Qt / C++, Python)", "Mechanical & CAD (enclosures, airflow)", "Community & builder relations"];
+  const openRoles = ["Embedded firmware (STM32, C)", "Desktop software (Qt / C++, Python)", "Mechanical & CAD (enclosures)", "Community & builder relations"];
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();

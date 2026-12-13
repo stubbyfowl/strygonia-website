@@ -1,12 +1,20 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { CircuitBoard, X } from "lucide-react";
 
 const CONSENT_KEY = "strygonia-cookie-consent";
+const BODY = "var(--ark-body)";
+
+/* Vercel Analytics checks this before every event (src/main.tsx), so "Decline" really turns it off. */
+export function analyticsAllowed() {
+  try {
+    return localStorage.getItem(CONSENT_KEY) !== "declined";
+  } catch {
+    return true;
+  }
+}
 
 export function CookieBanner({ onPrivacy }: { onPrivacy: () => void }) {
   const [visible, setVisible] = useState(false);
-  const [decided, setDecided] = useState(false);
 
   useEffect(() => {
     // localStorage throws when the browser blocks site data; an uncaught throw here would blank the whole site.
@@ -18,10 +26,9 @@ export function CookieBanner({ onPrivacy }: { onPrivacy: () => void }) {
     }
   }, []);
 
-  const dismiss = (choice: "accepted" | "declined") => {
+  const choose = (choice: "accepted" | "declined") => {
     try { localStorage.setItem(CONSENT_KEY, choice); } catch {}
-    setDecided(true);
-    setTimeout(() => setVisible(false), 400);
+    setVisible(false);
   };
 
   return (
@@ -29,116 +36,57 @@ export function CookieBanner({ onPrivacy }: { onPrivacy: () => void }) {
       {visible && (
         <motion.div
           key="cookie-banner"
-          initial={{ opacity: 0, y: 32 }}
-          animate={{ opacity: decided ? 0 : 1, y: decided ? 16 : 0 }}
-          exit={{ opacity: 0, y: 24 }}
-          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[9999] w-full max-w-3xl px-4"
+          role="region"
+          aria-label="Cookies"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 16 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          // Bottom edge on phones (clear of the hero's Order button); the bottom-left corner on
+          // wider screens, clear of the sticky bar's "Order now" on the right.
+          className="fixed z-[9999] left-3 right-3 bottom-3 sm:bottom-5 sm:left-5 sm:right-auto sm:w-[23rem]"
         >
           <div
-            className="relative rounded-lg"
+            className="ark-checkout relative overflow-hidden rounded-2xl p-5"
             style={{
-              background: "#484d56",
-              border: "1px solid rgba(255,255,255,0.14)",
-              boxShadow: "0 12px 32px rgba(0,0,0,0.45)",
+              background: "rgba(14,14,14,0.92)",
+              backdropFilter: "blur(16px)",
+              WebkitBackdropFilter: "blur(16px)",
+              border: "1px solid var(--ark-line)",
+              boxShadow: "0 24px 60px rgba(0,0,0,0.6)",
             }}
           >
-            <button
-              onClick={() => dismiss("declined")}
-              className="absolute top-3 right-3 flex items-center justify-center w-7 h-7 rounded-lg transition-colors duration-150 hover:bg-white/[0.1]"
-              style={{ color: "rgba(160,200,255,0.45)" }}
-              aria-label="Dismiss"
-            >
-              <X size={14} />
-            </button>
-
-            <div className="px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center gap-5 pr-12">
-              <div
-                className="flex-shrink-0 flex items-center justify-center rounded-xl w-11 h-11"
-                style={{
-                  background: "rgba(255,255,255,0.08)",
-                  border: "1px solid rgba(255,255,255,0.16)",
-                  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)",
-                }}
+            <div className="flex items-start gap-3.5">
+              <img src="/strygonia-mark.webp" alt="" width={604} height={412} className="w-9 h-auto mt-1 flex-shrink-0" style={{ filter: "brightness(0) invert(0.82)" }} />
+              <p style={{ fontFamily: BODY, fontSize: "0.9rem", color: "var(--ark-ink-dim)", lineHeight: 1.55 }}>
+                We count visits with cookie-free analytics, and Stripe uses cookies at checkout to stop fraud.{" "}
+                <button
+                  type="button"
+                  onClick={onPrivacy}
+                  className="ark-focus"
+                  style={{ color: "var(--ark-ink)", textDecoration: "underline", textUnderlineOffset: "2px", font: "inherit", background: "none", border: "none", padding: 0, cursor: "pointer" }}
+                >
+                  Privacy policy
+                </button>
+              </p>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => choose("declined")}
+                className="ark-focus rounded-full py-2.5 text-sm transition-colors duration-150 hover:bg-white/[0.06]"
+                style={{ fontFamily: BODY, fontWeight: 600, color: "var(--ark-ink-dim)", background: "transparent", border: "1px solid var(--ark-line)", cursor: "pointer" }}
               >
-                <CircuitBoard
-                  size={20}
-                  style={{ color: "#e5e7eb" }}
-                  strokeWidth={1.5}
-                />
-              </div>
-
-              <div className="flex-1 min-w-0">
-                <p
-                  style={{
-                    fontFamily: "var(--ark-body)",
-                    fontSize: "0.78rem",
-                    fontWeight: 600,
-                    letterSpacing: "0.06em",
-                    textTransform: "uppercase",
-                    color: "#cfd3da",
-                    marginBottom: "4px",
-                  }}
-                >
-                  Cookie Preferences
-                </p>
-                <p
-                  style={{
-                    fontFamily: "var(--ark-body)",
-                    fontWeight: 400,
-                    fontSize: "0.875rem",
-                    color: "#c8ccd2",
-                    lineHeight: 1.6,
-                  }}
-                >
-                  We use cookies to improve your experience and analyse site traffic.{" "}
-                  <button
-                    onClick={onPrivacy}
-                    style={{
-                      color: "#ffffff",
-                      textDecoration: "underline",
-                      textUnderlineOffset: "2px",
-                      fontFamily: "inherit",
-                      fontWeight: 400,
-                      fontSize: "inherit",
-                      background: "none",
-                      border: "none",
-                      padding: 0,
-                      cursor: "pointer",
-                    }}
-                  >
-                    Privacy Policy
-                  </button>
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2.5 flex-shrink-0">
-                <button
-                  onClick={() => dismiss("declined")}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm transition-all duration-200 hover:bg-white/[0.06] border"
-                  style={{
-                    fontFamily: "var(--ark-body)",
-                    fontWeight: 400,
-                    background: "transparent",
-                    borderColor: "rgba(255,255,255,0.28)",
-                    color: "#d4d7dc",
-                  }}
-                >
-                  Decline
-                </button>
-                <button
-                  onClick={() => dismiss("accepted")}
-                  className="group relative inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm transition-colors duration-150 hover:bg-white"
-                  style={{
-                    fontFamily: "var(--ark-body)",
-                    fontWeight: 600,
-                    background: "#e8eaee",
-                    color: "#23262b",
-                  }}
-                >
-                  <span className="relative">Accept All</span>
-                </button>
-              </div>
+                Decline
+              </button>
+              <button
+                type="button"
+                onClick={() => choose("accepted")}
+                className="ark-focus rounded-full py-2.5 text-sm transition-colors duration-150 hover:bg-[var(--ark-btn-hover)]"
+                style={{ fontFamily: BODY, fontWeight: 600, color: "var(--ark-btn-ink)", background: "var(--ark-btn)", border: "none", cursor: "pointer" }}
+              >
+                Accept
+              </button>
             </div>
           </div>
         </motion.div>

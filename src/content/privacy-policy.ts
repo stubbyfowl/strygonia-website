@@ -1,6 +1,6 @@
 import { STRYGONIA_EMAIL } from "@/config/env";
 
-export const PRIVACY_POLICY_LAST_UPDATED = "November 20, 2026";
+export const PRIVACY_POLICY_LAST_UPDATED = "December 12, 2026";
 
 export type PrivacySection = {
   title: string;
@@ -23,7 +23,7 @@ export const PRIVACY_POLICY_SUMMARY = [
 export const PRIVACY_POLICY_SECTIONS: PrivacySection[] = [
   {
     title: "1. What Information Do We Collect?",
-    body: `Personal information you disclose to us. We collect personal information that you voluntarily provide to us when you express an interest in obtaining information about us or our products and Services, when you participate in activities on the Services, or otherwise when you contact us. The personal information we collect may include your name, email address, shipping address, and what you order, plus anything you write in our contact, careers, or update-signup forms. We do not process sensitive information.
+    body: `Personal information you disclose to us. We collect personal information that you voluntarily provide to us when you express an interest in obtaining information about us or our products and Services, when you participate in activities on the Services, or otherwise when you contact us. The personal information we collect may include your name, email address, shipping address, and what you order, plus anything you write in our contact or careers forms. We do not process sensitive information.
 
 Payment Data. Payments are processed by Stripe. Your card details are entered into Stripe's secure payment form and go straight to Stripe, so we never see or store your card number or security code. Stripe's privacy policy is at stripe.com/privacy. All personal information that you provide to us must be true, complete, and accurate, and you must notify us of any changes to such personal information.
 
@@ -39,7 +39,7 @@ Information automatically collected. Some information, such as your Internet Pro
   },
   {
     title: "4. When and With Whom Do We Share Your Personal Information?",
-    body: `We may need to share your personal information in the following situations: Service Providers: Stripe (payments and fraud prevention), Formspree (delivers our contact, careers, and update-signup forms to our inbox), and Vercel (site hosting and analytics). Business Transfers: in connection with, or during negotiations of, any merger, sale of company assets, financing, or acquisition of all or a portion of our business to another company. Affiliates: with our affiliates, who will be required to honor this Privacy Notice. Business Partners: to offer you certain products, services, or promotions. Other Users: when you share personal information or otherwise interact with public areas of the Services, such personal information may be viewed by all users and may be publicly made available outside the Services.`,
+    body: `We may need to share your personal information in the following situations: Service Providers: Stripe (payments and fraud prevention), Formspree (delivers our contact and careers forms to our inbox), and Vercel (site hosting and analytics). Business Transfers: in connection with, or during negotiations of, any merger, sale of company assets, financing, or acquisition of all or a portion of our business to another company. Affiliates: with our affiliates, who will be required to honor this Privacy Notice. Business Partners: to offer you certain products, services, or promotions. Other Users: when you share personal information or otherwise interact with public areas of the Services, such personal information may be viewed by all users and may be publicly made available outside the Services.`,
   },
   {
     title: "5. Do We Use Cookies and Other Tracking Technologies?",
