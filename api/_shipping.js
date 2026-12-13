@@ -8,7 +8,7 @@
    Shared by the Purchase page (live quote) and api/create-payment-intent.js (the charge). */
 
 // ponytail: estimated packed weights, not weighed; weigh a real packed order and update these.
-export const WEIGHT_OZ = { blackbox: 6, "case-white": 1, "case-black": 1 };
+export const WEIGHT_OZ = { blackbox: 6, "case-black": 1 };
 const BOX_OZ = 4; // box and padding, once per package
 
 // US territories and Freely Associated States use US ZIP codes and domestic postage.

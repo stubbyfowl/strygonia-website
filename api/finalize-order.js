@@ -14,7 +14,7 @@ export default async function handler(req, res) {
     const pi = await stripe.paymentIntents.retrieve(id);
     const product = pi.metadata?.product;
     if (product !== "blackbox" && product !== "case") return res.status(404).json({ error: "Order not found." });
-    const cases = Number(pi.metadata.case_white_qty ?? 0) + Number(pi.metadata.case_black_qty ?? 0);
+    const cases = Number(pi.metadata.case_black_qty ?? 0);
     if (pi.status !== "succeeded") return res.status(200).json({ status: pi.status });
     if (product === "case") return res.status(200).json({ status: pi.status, blackbox: 0, numbers: [], cases, cap: FOUNDERS_CAP });
 

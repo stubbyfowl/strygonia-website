@@ -3,8 +3,7 @@ import { ArrowRight, Check, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/Reveal";
 import { LazyCaseViewer } from "@/components/Lazy3D";
-import { CaseColourPicker } from "@/components/CaseColourPicker";
-import { CASE_WITH_BLACKBOX_PRICE, CASE_COLOURS, CATALOG, usd, type CaseColour } from "@/constants/catalog";
+import { CASE_WITH_BLACKBOX_PRICE, CATALOG, usd } from "@/constants/catalog";
 import { cart } from "@/lib/cart";
 
 const DISPLAY = "var(--ark-display)";
@@ -32,11 +31,11 @@ const SPECS = [
   ["Weight", "About 17 g"],
   ["In the box", "Base and lid, 4 × M2.5 × 12 mm screws"],
   ["Fits", "BlackBox"],
-  ["Colors", "Arctic White, Stealth Black"],
+  ["Color", "Black"],
   ["Made", "3D printed to order by Strygonia"],
 ];
 
-// Real photos of a Stealth Black case. The renders in GALLERY follow the colour picker.
+// Real photos of the case.
 const PHOTOS: [name: string, caption: string][] = [
   ["case-top", "The Strygonia logo and the four LED windows."],
   ["case-ports", "The target cable and the power terminal."],
@@ -75,12 +74,11 @@ export function CasePage({
   onHome: () => void;
   onBlackBox: () => void;
   onPurchase: () => void;
-  onBuyBundle: (colour: CaseColour) => void;
+  onBuyBundle: () => void;
 }) {
-  const [colour, setColour] = useState<CaseColour>("black");
   const [open, setOpen] = useState(false);
   const [added, setAdded] = useState(false);
-  const sku = CASE_COLOURS[colour].sku;
+  const sku = "case-black";
 
   const addToCart = () => {
     cart.add(sku);
@@ -101,7 +99,7 @@ export function CasePage({
               <h1 className="ark-title relative z-10 lg:self-end lg:mb-6">BlackBox Case</h1>
               {/* The case itself, out of its box and big. */}
               <div className="ark-board relative z-20 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:-ml-4 lg:-mr-8">
-                <LazyCaseViewer colour={colour} open={open} fallback={`/products/case/${colour}-front-right.jpg`} />
+                <LazyCaseViewer open={open} fallback="/products/case/black-front-right.jpg" />
                 <div className="mt-2 flex justify-center">
                   <Button size="sm" variant="outline" onClick={() => setOpen((v) => !v)} aria-pressed={open}>
                     {open ? "Close it" : "Open it"}
@@ -116,18 +114,14 @@ export function CasePage({
 
                 <p style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: "2rem", color: "var(--ark-ink)", marginBottom: "0.2rem" }}>{usd(PRICE)}</p>
                 <p style={{ fontFamily: BODY, fontSize: "0.95rem", color: "var(--ark-signal)", marginBottom: "1rem" }}>Or {usd(CASE_WITH_BLACKBOX_PRICE)} when you order it with a BlackBox.</p>
-                <p style={{ fontFamily: BODY, fontSize: "0.78rem", fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ark-muted)", marginBottom: "0.6rem" }}>
-                  Color: <span style={{ color: "var(--ark-ink)" }}>{CASE_COLOURS[colour].name}</span>
-                </p>
-                <CaseColourPicker value={colour} onChange={(c) => { if (c) { setColour(c); setAdded(false); } }} />
 
-                <div className="flex flex-wrap gap-4 mt-7">
+                <div className="flex flex-wrap gap-4 mt-6">
                   <Button size="lg" onClick={buyNow}>Order | {usd(PRICE)} <ArrowRight size={17} /></Button>
                   <Button size="lg" variant="outline" onClick={addToCart}>Add to cart</Button>
                 </div>
                 {added && (
-                  <p role="status" className="mt-4 inline-flex items-center gap-2" style={{ fontFamily: BODY, fontSize: "0.9rem", color: "var(--ark-signal)" }}>
-                    <Check size={16} /> {CASE_COLOURS[colour].name} case added.{" "}
+                  <p role="status" className="mt-4 flex items-center gap-2" style={{ fontFamily: BODY, fontSize: "0.9rem", color: "var(--ark-signal)" }}>
+                    <Check size={16} /> Case added.{" "}
                     <button type="button" onClick={onPurchase} className="ark-focus" style={{ color: "var(--ark-signal)", textDecoration: "underline", textUnderlineOffset: "2px", background: "none", border: "none", padding: 0, cursor: "pointer", fontWeight: 600 }}>View cart</button>
                   </p>
                 )}
@@ -187,7 +181,7 @@ export function CasePage({
 
         <section className="relative py-24 px-6" style={{ background: "var(--ark-bg-2)" }}>
           <div className="max-w-6xl mx-auto">
-            <SectionHead title="The real case, in Stealth Black" />
+            <SectionHead title="The real case" />
             <div className="grid gap-6 md:grid-cols-2">
               {PHOTOS.map(([name, caption]) => (
                 <figure key={name}>
@@ -197,7 +191,7 @@ export function CasePage({
                     sizes="(min-width: 768px) 560px, 92vw"
                     width={1200}
                     height={900}
-                    alt={`The real BlackBox Case in Stealth Black. ${caption}`}
+                    alt={`The real BlackBox Case. ${caption}`}
                     loading="lazy"
                     className="block w-full h-auto rounded-lg"
                     style={{ border: "1px solid var(--ark-line)" }}
@@ -215,7 +209,7 @@ export function CasePage({
             <div className="grid gap-6 md:grid-cols-2">
               {GALLERY.map(([view, caption], i) => (
                 <figure key={view} className={i === 0 ? "md:col-span-2" : ""}>
-                  <img src={`/products/case/${colour}-${view}.jpg`} alt={`BlackBox Case in ${CASE_COLOURS[colour].name}. ${caption}`} width={1600} height={900} loading="lazy" className="block w-full h-auto rounded-lg" style={{ border: "1px solid var(--ark-line)" }} />
+                  <img src={`/products/case/black-${view}.jpg`} alt={`BlackBox Case. ${caption}`} width={1600} height={900} loading="lazy" className="block w-full h-auto rounded-lg" style={{ border: "1px solid var(--ark-line)" }} />
                   <figcaption className="mt-3" style={{ fontFamily: BODY, fontSize: "0.85rem", color: "var(--ark-muted)" }}>{caption}</figcaption>
                 </figure>
               ))}
@@ -239,10 +233,10 @@ export function CasePage({
             <Panel className="p-8">
               <h2 style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: "1.4rem", color: "var(--ark-ink)", marginBottom: "0.8rem" }}>No BlackBox yet?</h2>
               <p style={{ fontFamily: BODY, fontSize: "0.95rem", color: "var(--ark-ink-dim)", lineHeight: 1.7, marginBottom: "1.4rem" }}>
-                Get both in one order: BlackBox and a {CASE_COLOURS[colour].name} case, {usd(CATALOG.blackbox.price + CASE_WITH_BLACKBOX_PRICE)} together, with free shipping in the US.
+                Get both in one order: BlackBox and the case, {usd(CATALOG.blackbox.price + CASE_WITH_BLACKBOX_PRICE)} together, with free shipping in the US.
               </p>
               <div className="flex flex-wrap gap-3">
-                <Button onClick={() => onBuyBundle(colour)}>BlackBox + Case | {usd(CATALOG.blackbox.price + CASE_WITH_BLACKBOX_PRICE)} <ArrowRight size={15} /></Button>
+                <Button onClick={onBuyBundle}>BlackBox + Case | {usd(CATALOG.blackbox.price + CASE_WITH_BLACKBOX_PRICE)} <ArrowRight size={15} /></Button>
                 <Button variant="outline" onClick={onBlackBox}>See BlackBox</Button>
               </div>
             </Panel>

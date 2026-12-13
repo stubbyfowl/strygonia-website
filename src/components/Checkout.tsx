@@ -49,9 +49,9 @@ const FONTS = [{ cssSrc: "https://fonts.googleapis.com/css2?family=Source+Sans+3
 
 /* What the Apple Pay / Google Pay sheet lists. Cases bought with a BlackBox show at their $10 price,
    so the lines add up to what the server charges (items less the bundle discount). */
-const WALLET_LABEL: Record<string, string> = { blackbox: "BlackBox", "case-white": "BlackBox Case (Arctic White)", "case-black": "BlackBox Case (Stealth Black)" };
+const WALLET_LABEL: Record<string, string> = { blackbox: "BlackBox", "case-black": "BlackBox Case" };
 function walletLines(qty: Qty): LineItem[] {
-  let paired = Math.min((qty["case-white"] ?? 0) + (qty["case-black"] ?? 0), qty.blackbox ?? 0);
+  let paired = Math.min(qty["case-black"] ?? 0, qty.blackbox ?? 0);
   const lines: LineItem[] = [];
   for (const sku of Object.keys(PRICES)) {
     const n = qty[sku] ?? 0;

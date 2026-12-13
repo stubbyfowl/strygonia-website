@@ -4,7 +4,8 @@
 import { DOMESTIC } from "./_shipping.js";
 
 // List prices, in cents.
-export const PRICES = { blackbox: 19900, "case-white": 2500, "case-black": 2500 };
+// "case-black" is the one case (its id dates from when there were two colours).
+export const PRICES = { blackbox: 19900, "case-black": 2500 };
 
 // Orders with a BlackBox ship free anywhere USPS delivers as domestic mail (we pay the postage).
 export const FREE_US_SHIPPING_WITH_BLACKBOX = true;
@@ -17,8 +18,7 @@ export function itemsTotal(qty) {
 }
 
 export function bundleDiscount(qty) {
-  const cases = (qty["case-white"] ?? 0) + (qty["case-black"] ?? 0);
-  const paired = Math.min(cases, qty.blackbox ?? 0);
+  const paired = Math.min(qty["case-black"] ?? 0, qty.blackbox ?? 0);
   return paired * (PRICES["case-black"] - CASE_WITH_BLACKBOX);
 }
 

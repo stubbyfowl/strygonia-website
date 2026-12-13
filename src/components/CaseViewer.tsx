@@ -6,7 +6,6 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { addStudioLights } from "@/lib/blackboxModels";
-import { CASE_COLOURS, type CaseColour } from "@/constants/catalog";
 
 const BODY = "var(--ark-body)";
 
@@ -19,23 +18,15 @@ const BOARD_URL = `${import.meta.env.BASE_URL}models/blackbox-reva.glb`;
 const BOARD_LIFT_MM = 3.24;
 const CASE_HEIGHT_MM = 17;
 const LID_OPEN_MM = 26;
-const FINISH: Record<CaseColour, { roughness: number }> = { white: { roughness: 0.45 }, black: { roughness: 0.5 } };
+const CASE_COLOUR = "#29292b";
 
-export function CaseViewer({ colour, open, fallback }: { colour: CaseColour; open: boolean; fallback: string }) {
+export function CaseViewer({ open, fallback }: { open: boolean; fallback: string }) {
   const hostRef = useRef<HTMLDivElement | null>(null);
-  const materialRef = useRef<THREE.MeshStandardMaterial | null>(null);
   const openRef = useRef(open);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [grabbed, setGrabbed] = useState(false);
 
   openRef.current = open;
-
-  useEffect(() => {
-    const m = materialRef.current;
-    if (!m) return;
-    m.color.set(CASE_COLOURS[colour].hex);
-    m.roughness = FINISH[colour].roughness;
-  }, [colour]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -66,8 +57,7 @@ export function CaseViewer({ colour, open, fallback }: { colour: CaseColour; ope
     assembly.position.y = -CASE_HEIGHT_MM / 2;
     scene.add(assembly);
 
-    const material = new THREE.MeshStandardMaterial({ color: CASE_COLOURS[colour].hex, roughness: FINISH[colour].roughness, metalness: 0 });
-    materialRef.current = material;
+    const material = new THREE.MeshStandardMaterial({ color: CASE_COLOUR, roughness: 0.5, metalness: 0 });
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -176,7 +166,6 @@ export function CaseViewer({ colour, open, fallback }: { colour: CaseColour; ope
       renderer.forceContextLoss();
       host.removeChild(renderer.domElement);
     };
-    // Colour changes update the shared material in place; the scene is built once.
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (

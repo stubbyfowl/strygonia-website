@@ -26,7 +26,6 @@ Compatible with: STM32, ESP32, Raspberry Pi, Arduino, KiCad projects, custom PCB
 
 ### BlackBox Case
 - Price: $25 on its own, or $10 when ordered with a BlackBox (one per BlackBox)
-- Colors: Arctic White, Stealth Black
 - A snug two-piece case for BlackBox. Every port stays usable (USB-C, microSD, target cable, power terminal), the four status LEDs shine through the lid, and the TRIGGER button works through a press-tab. Held together by BlackBox's own four mounting holes with 4 × M2.5 screws. 78.8 × 58.8 × 17 mm. 3D printed to order.
 
 ## Links

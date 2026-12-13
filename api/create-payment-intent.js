@@ -54,7 +54,6 @@ export default async function handler(req, res) {
     const metadata = {
       product: qty.blackbox ? "blackbox" : "case",
       blackbox_qty: String(qty.blackbox ?? 0),
-      case_white_qty: String(qty["case-white"] ?? 0),
       case_black_qty: String(qty["case-black"] ?? 0),
       shipping_cents: String(shippingCents),
       shipping_service: service,

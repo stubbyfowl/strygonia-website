@@ -4,14 +4,11 @@ import Stripe from "stripe";
 export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 export const FOUNDERS_CAP = 10;
 
-const CASES = [
-  ["case_white_qty", "BlackBox Case (Arctic White)"],
-  ["case_black_qty", "BlackBox Case (Stealth Black)"],
-];
+const CASES = [["case_black_qty", "BlackBox Case"]];
 const times = (n, label) => (n > 1 ? `${n} × ${label}` : label);
 export const blackboxUnits = (metadata) => Number(metadata.blackbox_qty ?? (metadata.product === "blackbox" ? 1 : 0)) || 0;
 
-/* Stripe description for an order, e.g. "BlackBox: Founder's Edition (#3, #4 of 10) + BlackBox Case (Stealth Black)". */
+/* Stripe description for an order, e.g. "BlackBox: Founder's Edition (#3, #4 of 10) + BlackBox Case". */
 export function describeOrder(metadata, numbers = []) {
   const units = blackboxUnits(metadata);
   const parts = [];

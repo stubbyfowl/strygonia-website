@@ -7,8 +7,7 @@ import { CostCompare, Faq, Reassurance } from "@/components/Sales";
 import { FoundersEdition } from "@/components/FoundersEdition";
 import { ExamplesTeaser } from "@/components/ExamplesPage";
 import { Button } from "@/components/ui/button";
-import { CaseColourPicker } from "@/components/CaseColourPicker";
-import { CASE_WITH_BLACKBOX_PRICE, CATALOG, usd, type CaseColour } from "@/constants/catalog";
+import { CASE_WITH_BLACKBOX_PRICE, CATALOG, usd } from "@/constants/catalog";
 import type { ProductSpec, SignalIcon } from "@/constants/products";
 import { images } from "@/assets/images";
 
@@ -262,13 +261,13 @@ export function ProductDescriptionPage({
   onHome: () => void;
   onBack: () => void;
   backLabel: string;
-  onBuy?: (caseColour: CaseColour | null) => void;
+  onBuy?: (withCase: boolean) => void;
   onContact?: () => void;
   onExample?: (id: string) => void;
   onExamples?: () => void;
 }) {
   const isBlackbox = product.id === "blackbox";
-  const [caseColour, setCaseColour] = useState<CaseColour | null>(null);
+  const [withCase, setWithCase] = useState(false);
   const casePrice = CASE_WITH_BLACKBOX_PRICE;
   return (
     <main>
@@ -294,13 +293,36 @@ export function ProductDescriptionPage({
               {onBuy && isBlackbox && (
                 <div className="mb-6">
                   <p style={{ fontFamily: BODY, fontSize: "0.78rem", fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ark-muted)", marginBottom: "0.6rem" }}>Add a case</p>
-                  <CaseColourPicker value={caseColour} onChange={setCaseColour} allowNone priceSuffix={`+${usd(casePrice)}`} />
+                  <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Add a case">
+                    {[false, true].map((c) => (
+                      <button
+                        key={String(c)}
+                        type="button"
+                        role="radio"
+                        aria-checked={withCase === c}
+                        onClick={() => setWithCase(c)}
+                        className="ark-focus inline-flex items-center gap-2 rounded-full px-3.5 py-2 transition-colors"
+                        style={{
+                          fontFamily: BODY,
+                          fontSize: "0.85rem",
+                          fontWeight: withCase === c ? 600 : 500,
+                          color: withCase === c ? "var(--ark-ink)" : "var(--ark-ink-dim)",
+                          background: withCase === c ? "var(--ark-signal-soft)" : "transparent",
+                          border: `1.5px solid ${withCase === c ? "var(--ark-signal)" : "var(--ark-line)"}`,
+                          cursor: "pointer",
+                        }}
+                      >
+                        {c ? "BlackBox Case" : "No case"}
+                        {c && <span style={{ color: "var(--ark-muted)", fontWeight: 400 }}>+{usd(casePrice)}</span>}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
               <div className="flex flex-wrap gap-4">
                 {onBuy && (
-                  <PrimaryBtn onClick={() => onBuy(caseColour)}>
-                    {caseColour ? `Order | ${usd(CATALOG.blackbox.price + casePrice)}` : product.reserveLabel} <ArrowRight size={17} />
+                  <PrimaryBtn onClick={() => onBuy(withCase)}>
+                    {withCase ? `Order | ${usd(CATALOG.blackbox.price + casePrice)}` : product.reserveLabel} <ArrowRight size={17} />
                   </PrimaryBtn>
                 )}
                 {onContact && <GhostBtn onClick={onContact}>Talk to us</GhostBtn>}
@@ -316,7 +338,7 @@ export function ProductDescriptionPage({
       <SignalChain product={product} />
       <Signals product={product} />
       {isBlackbox && onBuy && onContact && onExample && onExamples && (
-        <ExamplesTeaser onExample={onExample} onAll={onExamples} onOrder={() => onBuy(null)} onContact={onContact} />
+        <ExamplesTeaser onExample={onExample} onAll={onExamples} onOrder={() => onBuy(false)} onContact={onContact} />
       )}
 
       {isBlackbox && (
@@ -328,9 +350,9 @@ export function ProductDescriptionPage({
 
       <BuildSheet product={product} />
       {isBlackbox && <BlackBoxGallery />}
-      {onBuy && <CostCompare onOrder={() => onBuy(null)} />}
-      {onBuy && <Faq onOrder={() => onBuy(null)} />}
-      <FoundersEdition onReserve={onBuy && (() => onBuy(null))} onContact={onContact} />
+      {onBuy && <CostCompare onOrder={() => onBuy(false)} />}
+      {onBuy && <Faq onOrder={() => onBuy(false)} />}
+      <FoundersEdition onReserve={onBuy && (() => onBuy(false))} onContact={onContact} />
     </article>
     </main>
   );

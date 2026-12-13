@@ -51,10 +51,9 @@ import { FoundersEdition } from "@/components/FoundersEdition";
 import { useFounders } from "@/lib/founders";
 import { useSmoothScroll, scrollToTop, scrollToId } from "@/lib/useSmoothScroll";
 import { CasePage } from "@/components/CasePage";
-import { CaseColourPicker } from "@/components/CaseColourPicker";
 import { cart, useCart } from "@/lib/cart";
 import type { ShipTo } from "@/components/Checkout";
-import { CASE_COLOURS, CASE_WITH_BLACKBOX_PRICE, CATALOG, FREE_US_SHIPPING, MAX_QTY, usd, type CaseColour, type Sku } from "@/constants/catalog";
+import { CASE_WITH_BLACKBOX_PRICE, CATALOG, FREE_US_SHIPPING, MAX_QTY, usd, type Sku } from "@/constants/catalog";
 import { DOMESTIC, quoteShipping } from "../api/_shipping.js";
 import { freeShipping } from "../api/_offers.js";
 
@@ -382,13 +381,13 @@ function CaseRow({ onOpen }: { onOpen: () => void }) {
   return (
     <div className="grid lg:grid-cols-[0.95fr_1.05fr] gap-10 lg:gap-16 items-center">
       <PageLink href={PATHS.case} onNavigate={onOpen} className="ark-focus block">
-        <img src="/products/case/black-front-right-cutout.webp" alt="BlackBox Case in Stealth Black" width={1200} height={711} loading="lazy" className="block w-full h-auto" style={{ filter: "drop-shadow(0 30px 50px rgba(0,0,0,0.65))" }} />
+        <img src="/products/case/black-front-right-cutout.webp" alt="BlackBox Case" width={1200} height={711} loading="lazy" className="block w-full h-auto" style={{ filter: "drop-shadow(0 30px 50px rgba(0,0,0,0.65))" }} />
       </PageLink>
       <div>
         <h3 style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: "clamp(1.9rem, 3.4vw, 2.8rem)", lineHeight: 0.98, color: "var(--ark-ink)", marginBottom: "1rem" }}>BlackBox Case</h3>
         <p style={{ fontFamily: BODY, fontSize: "1.05rem", color: "var(--ark-muted)", marginBottom: "1rem" }}>A snug two-piece case for BlackBox. {usd(CATALOG["case-black"].price)}, or {usd(CASE_WITH_BLACKBOX_PRICE)} with a BlackBox.</p>
         <p style={{ fontFamily: BODY, fontSize: "1.02rem", color: "var(--ark-ink-dim)", lineHeight: 1.75, maxWidth: "34rem", marginBottom: "2rem" }}>
-          In Arctic White or Stealth Black. Every port, all four LEDs and the TRIGGER button still work with it on, and it's held together by BlackBox's own four mounting holes.
+          Every port, all four LEDs and the TRIGGER button still work with it on, and it's held together by BlackBox's own four mounting holes.
         </p>
         <Button size="lg" onClick={onOpen}>Explore the case <ArrowRight size={17} /></Button>
       </div>
@@ -522,7 +521,7 @@ const ICON_BTN: React.CSSProperties = { border: "1px solid var(--ark-line)", bac
 function QtyStepper({ sku, qty }: { sku: Sku; qty: number }) {
   const item = CATALOG[sku];
   return (
-    <div className="inline-flex items-center gap-2" role="group" aria-label={`Quantity of ${item.name}${item.variant ? `, ${item.variant}` : ""}`}>
+    <div className="inline-flex items-center gap-2" role="group" aria-label={`Quantity of ${item.name}`}>
       <button type="button" className="ark-focus ark-hit inline-flex items-center justify-center w-8 h-8 rounded-full" style={{ ...ICON_BTN, opacity: qty <= 1 ? 0.4 : 1 }} disabled={qty <= 1} onClick={() => cart.step(sku, -1)} aria-label="One fewer">
         <Minus size={14} />
       </button>
@@ -575,7 +574,6 @@ function OrderSummary({ shipping, postage }: { shipping: number | null | undefin
   const total = useTween(Math.round((subtotal - discount) * 100) + (shipping ?? 0));
   const freeShip = shipping === 0;
   const saved = Math.round(discount * 100) + (freeShip && postage ? postage : 0);
-  const caseColour = has("case-white") && !has("case-black") ? "white" : "black";
   const row = (label: string, value: string, accent = false) => (
     <div className="flex items-baseline justify-between py-1">
       <span style={{ fontFamily: BODY, fontSize: "0.95rem", color: "var(--ark-muted)" }}>{label}</span>
@@ -588,11 +586,11 @@ function OrderSummary({ shipping, postage }: { shipping: number | null | undefin
       <div aria-hidden className="absolute inset-x-0 top-0 h-80 pointer-events-none" style={{ background: "radial-gradient(55% 65% at 50% 45%, rgba(37,99,235,0.42), transparent 72%)" }} />
       <div className="relative flex justify-center px-6 pt-8 pb-2">
         <img
-          src={has("blackbox") ? "/hero/blackbox-angle-1000.webp" : `/products/case/${caseColour}-front-right${caseColour === "black" ? "-cutout.webp" : ".jpg"}`}
+          src={has("blackbox") ? "/hero/blackbox-angle-1000.webp" : "/products/case/black-front-right-cutout.webp"}
           alt=""
           width={1000}
           height={753}
-          className={`ark-float w-[62%] sm:w-[82%] max-w-[24rem] h-auto ${has("blackbox") ? "" : "rounded-xl"}`}
+          className="ark-float w-[62%] sm:w-[82%] max-w-[24rem] h-auto"
           style={{ rotate: "-5deg", filter: "drop-shadow(0 28px 36px rgba(0,0,0,0.6))", viewTransitionName: has("blackbox") ? "blackbox" : undefined }}
         />
       </div>
@@ -605,12 +603,12 @@ function OrderSummary({ shipping, postage }: { shipping: number | null | undefin
               <img src={item.image} alt="" width={64} height={36} className="w-16 h-9 object-cover rounded-md flex-shrink-0" style={{ border: "1px solid var(--ark-line)" }} />
               <div className="min-w-0 flex-1">
                 <div style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: "1.15rem", color: "var(--ark-ink)" }}>{item.name}</div>
-                <div style={{ fontFamily: BODY, fontSize: "0.85rem", color: "var(--ark-muted)" }}>{item.variant ? `${item.variant} · ` : ""}{usd(item.price)} each</div>
+                <div style={{ fontFamily: BODY, fontSize: "0.85rem", color: "var(--ark-muted)" }}>{usd(item.price)} each</div>
               </div>
               <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end">
                 <QtyStepper sku={sku} qty={qty} />
                 <span style={{ fontFamily: BODY, fontWeight: 600, color: "var(--ark-ink)", minWidth: "3.5rem", textAlign: "right" }}>{usd(item.price * qty)}</span>
-                <button type="button" onClick={() => cart.remove(sku)} className="ark-focus ark-hit" aria-label={`Remove ${item.name}${item.variant ? ` (${item.variant})` : ""}`} style={{ color: "var(--ark-muted)", background: "none", border: "none", cursor: "pointer", padding: 4 }}>
+                <button type="button" onClick={() => cart.remove(sku)} className="ark-focus ark-hit" aria-label={`Remove ${item.name}`} style={{ color: "var(--ark-muted)", background: "none", border: "none", cursor: "pointer", padding: 4 }}>
                   <Trash2 size={16} />
                 </button>
               </div>
@@ -647,7 +645,7 @@ function OrderSummary({ shipping, postage }: { shipping: number | null | undefin
         <div className="relative px-6 pb-6">
           <p className="mb-2.5" style={{ fontFamily: BODY, fontSize: "0.9rem", fontWeight: 600, color: "var(--ark-ink-dim)" }}>In the box</p>
           <ul className="flex flex-wrap gap-2">
-            {[...IN_THE_BOX, ...(has("case-white") || has("case-black") ? ["BlackBox Case"] : [])].map((t) => (
+            {[...IN_THE_BOX, ...(has("case-black") ? ["BlackBox Case"] : [])].map((t) => (
               <li key={t} className="rounded-full px-3 py-1.5" style={{ fontFamily: BODY, fontSize: "0.85rem", color: "var(--ark-ink)", background: "rgba(255,255,255,0.05)", border: "1px solid var(--ark-line)" }}>{t}</li>
             ))}
           </ul>
@@ -656,10 +654,6 @@ function OrderSummary({ shipping, postage }: { shipping: number | null | undefin
     </div>
   );
 }
-
-const addCase = (c: CaseColour | null) => {
-  if (c) cart.add(CASE_COLOURS[c].sku);
-};
 
 function CaseUpsell({ onCase }: { onCase: () => void }) {
   return (
@@ -677,9 +671,7 @@ function CaseUpsell({ onCase }: { onCase: () => void }) {
           </div>
         </div>
       </div>
-      <div className="mt-4">
-        <CaseColourPicker value={null} onChange={addCase} priceSuffix={`+${usd(CASE_WITH_BLACKBOX_PRICE)}`} />
-      </div>
+      <Button size="sm" className="mt-4" onClick={() => cart.add("case-black")}>Add the case | +{usd(CASE_WITH_BLACKBOX_PRICE)}</Button>
     </Panel>
   );
 }
@@ -696,13 +688,13 @@ function EmptyCart({ onCase }: { onCase: () => void }) {
         <Button className="w-full mt-4" onClick={() => cart.add("blackbox")}>Add to cart</Button>
       </Panel>
       <Panel className="p-5">
-        <img src="/products/case/black-front-right.jpg" alt="BlackBox Case in Stealth Black" width={320} height={180} className="w-full aspect-[16/9] object-cover rounded-md" style={{ border: "1px solid var(--ark-line)" }} />
+        <img src="/products/case/black-front-right.jpg" alt="BlackBox Case" width={320} height={180} className="w-full aspect-[16/9] object-cover rounded-md" style={{ border: "1px solid var(--ark-line)" }} />
         <div className="mt-4 flex items-baseline justify-between">
           <span style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: "1.15rem", color: "var(--ark-ink)" }}>BlackBox Case</span>
           <span style={{ fontFamily: BODY, fontWeight: 600, color: "var(--ark-ink)" }}>{usd(CATALOG["case-black"].price)}</span>
         </div>
         <p style={{ fontFamily: BODY, fontSize: "0.85rem", color: "var(--ark-ink-dim)", margin: "0.3rem 0 0.8rem" }}>Or {usd(CASE_WITH_BLACKBOX_PRICE)} with a BlackBox.</p>
-        <CaseColourPicker value={null} onChange={addCase} />
+        <Button className="w-full" onClick={() => cart.add("case-black")}>Add to cart</Button>
         <button type="button" onClick={onCase} className="ark-focus mt-3" style={{ fontFamily: BODY, fontSize: "0.85rem", color: "var(--ark-signal)", textDecoration: "underline", textUnderlineOffset: "2px", background: "none", border: "none", padding: 0, cursor: "pointer" }}>See the case</button>
       </Panel>
     </div>
@@ -711,7 +703,7 @@ function EmptyCart({ onCase }: { onCase: () => void }) {
 
 function PurchasePage({ onHome, onCase }: { onHome: () => void; onCase: () => void }) {
   const { qty, subtotal, discount, count, has } = useCart();
-  const hasCase = has("case-white") || has("case-black");
+  const hasCase = has("case-black");
   const [shipTo, setShipTo] = useState<ShipTo | null>(null);
   // No quote until a ZIP is in for US addresses; the server prices the same way when the order is placed.
   // Free in the US with a BlackBox (US is the form's default country), so that shows before the ZIP.
@@ -1006,7 +998,7 @@ function SpecsPage({ onHome, onReserve }: { onHome: () => void; onReserve: () =>
     ["Serial and pins", "Two listen-only serial inputs that find the baud rate on their own, from 1,200 to 3,000,000. Four digital inputs and reset, every edge timed to the microsecond."],
     ["Storage", "A microSD card written as a ring, so it always holds the newest history: about 40 hours on 4 GB. Safe to pull out while recording."],
     ["Power & link", "One USB-C cable for power and data: live view, rewind and firmware updates."],
-    ["Case", "Sold separately: the BlackBox Case, 3D printed to order in Arctic White or Stealth Black."],
+    ["Case", "Sold separately: the BlackBox Case, 3D printed to order."],
   ];
   const targets = [
     ["RAIL1, RAIL2 (red, orange)", "Power rails, 0 to 25 V"],
@@ -1519,8 +1511,8 @@ const META: Record<Page, [title: string, description: string]> = {
   examples: ["Examples: see BlackBox catch real bugs | Strygonia", "Five common ways embedded boards fail, from ESP32 brownouts to I2C hangs: which leads to clip on, what BlackBox records, and the fix. Rewind each recording yourself."],
   downloads: ["Download the BlackBox Desktop App | Strygonia", "Download the BlackBox Desktop App for Mac, Windows and Linux, plus the latest BlackBox firmware. App v6, with install notes and checksums."],
   contact: ["Contact Strygonia", "Questions about BlackBox, partnership inquiries, or anything else. Email contact@strygonia.com or find us on Instagram."],
-  purchase: ["Order BlackBox | Strygonia", "Order BlackBox for $199 with free US shipping. Add the BlackBox Case for $10 (Arctic White or Stealth Black). The first 10 units are the Founder's Edition."],
-  case: ["BlackBox Case | Strygonia", "A snug two-piece case for BlackBox in Arctic White or Stealth Black. Every port stays usable, the four LEDs shine through, and it's held together by BlackBox's own mounting holes. $25, or $10 with a BlackBox."],
+  purchase: ["Order BlackBox | Strygonia", "Order BlackBox for $199 with free US shipping. Add the BlackBox Case for $10. The first 10 units are the Founder's Edition."],
+  case: ["BlackBox Case | Strygonia", "A snug two-piece case for BlackBox. Every port stays usable, the four LEDs shine through, and it's held together by BlackBox's own mounting holes. $25, or $10 with a BlackBox."],
   careers: ["Careers | Strygonia", "Join Strygonia. We're building the next generation of bench instruments for embedded engineers."],
   privacy: ["Privacy Policy | Strygonia", "How Strygonia collects, uses, and protects your personal information."],
   terms: ["Terms of Service | Strygonia", "The terms that govern use of the Strygonia website and purchases of Strygonia products."],
@@ -1605,9 +1597,9 @@ export default function App() {
   const goPurchase = () => go("purchase");
   const goCase = () => go("case");
   // "Buy" buttons put the item in the cart (once) and open the Purchase page.
-  const buyBlackBox = (caseColour: CaseColour | null = null) => {
+  const buyBlackBox = (withCase = false) => {
     cart.ensure("blackbox");
-    if (caseColour) cart.ensure(CASE_COLOURS[caseColour].sku);
+    if (withCase) cart.ensure("case-black");
     goPurchase();
   };
   const goContact = () => go("contact");
@@ -1684,7 +1676,7 @@ export default function App() {
       ) : page === "purchase" ? (
         <PurchasePage onHome={goHome} onCase={goCase} />
       ) : page === "case" ? (
-        <CasePage onHome={goHome} onBlackBox={() => goProduct("blackbox")} onPurchase={goPurchase} onBuyBundle={(c) => buyBlackBox(c)} />
+        <CasePage onHome={goHome} onBlackBox={() => goProduct("blackbox")} onPurchase={goPurchase} onBuyBundle={() => buyBlackBox(true)} />
       ) : page === "contact" ? (
         <ContactPage onHome={goHome} />
       ) : page === "specs" ? (
