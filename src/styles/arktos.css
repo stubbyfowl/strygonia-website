@@ -317,6 +317,12 @@ html.a11y-mode .ark-chrome { display: none !important; }
   background: linear-gradient(90deg, transparent, rgba(96,165,250,0.9), transparent);
 }
 
+/* Not-found page: the trace draws in, then the fault and the log lines appear. */
+.ark-trace { animation: ark-trace 1.4s cubic-bezier(0.4, 0, 0.2, 1) 0.3s both; }
+@keyframes ark-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.ark-fault-in { animation: ark-fault-in 0.4s ease-out 1.15s both; }
+@keyframes ark-fault-in { from { opacity: 0; } to { opacity: 1; } }
+
 @media (prefers-reduced-motion: reduce) {
   .ark-marquee-track,
   [class*="ark-"] { animation: none !important; }

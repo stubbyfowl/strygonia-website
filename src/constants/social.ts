@@ -1,9 +1,4 @@
-import { DISCORD_INVITE_URL } from "@/config/env";
-
-export { DISCORD_INVITE_URL };
-
-// YouTube (@Strygonia 404s) and Discord (invite pointed at someone else's server)
-// are off until real links exist. Re-add { id: "youtube" | "discord", label, href } here.
+// Customer service is by email; Instagram is the one social link.
 export const SOCIAL_LINKS = [
   {
     id: "instagram",

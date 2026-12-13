@@ -4,7 +4,11 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!api/).*)",
+      "source": "/products/:product(blackbox|case)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/:page(specs|examples|downloads|contact|purchase|careers|privacy|terms|accessibility|returns)",
       "destination": "/index.html"
     }
   ],

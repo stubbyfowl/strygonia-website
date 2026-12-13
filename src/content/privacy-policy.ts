@@ -43,7 +43,7 @@ Information automatically collected. Some information, such as your Internet Pro
   },
   {
     title: "5. Do We Use Cookies and Other Tracking Technologies?",
-    body: `We may use cookies and similar tracking technologies (like web beacons and pixels) to gather information when you interact with our Services. Some online tracking technologies help us maintain the security of our Services, prevent crashes, fix bugs, save your preferences, and assist with basic site functions. We also permit third parties and service providers to use online tracking technologies on our Services for analytics and advertising. To the extent these online tracking technologies are deemed to be a "sale"/"sharing" under applicable US state laws, you can opt out by submitting a request as described in section 10 below.`,
+    body: `We may use cookies and similar tracking technologies (like web beacons and pixels) to gather information when you interact with our Services. Some online tracking technologies help us maintain the security of our Services, prevent crashes, fix bugs, save your preferences, and assist with basic site functions. We also permit our service providers to use online tracking technologies on our Services for analytics. To the extent these online tracking technologies are deemed to be a "sale"/"sharing" under applicable US state laws, you can opt out by submitting a request as described in section 10 below.`,
   },
   {
     title: "6. How Long Do We Keep Your Information?",

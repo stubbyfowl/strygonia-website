@@ -6,7 +6,6 @@ import {
   X,
   Youtube,
   Instagram,
-  MessageCircle,
   Eye,
   EyeOff,
   CreditCard,
@@ -18,6 +17,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { CookieBanner } from "@/components/CookieBanner";
+import { NotFoundPage } from "@/components/NotFoundPage";
 import { DeviceMockup } from "@/components/DeviceMockup";
 import { LazyExploded } from "@/components/Lazy3D";
 import { ScopeScene } from "@/components/ScopeScene";
@@ -89,7 +89,6 @@ function Panel({
 const SOCIAL_LINK_ICONS = {
   youtube: <Youtube size={15} />,
   instagram: <Instagram size={15} />,
-  discord: <MessageCircle size={15} />,
 } as const;
 
 function SocialLinkButtons({ compact = false }: { compact?: boolean }) {
@@ -908,9 +907,9 @@ function CareersPage({ onHome }: { onHome: () => void }) {
   const fields = [
     ["name", "Full name", "Your name", "text", true],
     ["email", "Email", "you@example.com", "email", true],
-    ["role", "Role of interest", "Firmware, mechanical, software...", "text", false],
+    ["role", "Role of interest", "Marketing, ads, PCB, programming...", "text", false],
   ] as const;
-  const openRoles = ["Embedded firmware (STM32, C)", "Desktop software (Qt / C++, Python)", "Mechanical & CAD (enclosures)", "Community & builder relations"];
+  const openRoles = ["Marketing specialists", "Filming and making ads", "PCB specialists", "Programmers"];
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -1481,7 +1480,7 @@ function Footer({
 }
 
 /* ── Root ─────────────────────────────────────────────────────────── */
-type Page = "home" | "purchase" | "case" | "contact" | "examples" | "specs" | "downloads" | "careers" | "privacy" | "terms" | "accessibility" | "returns" | ProductId;
+type Page = "home" | "notfound" | "purchase" | "case" | "contact" | "examples" | "specs" | "downloads" | "careers" | "privacy" | "terms" | "accessibility" | "returns" | ProductId;
 
 const SITE = "https://www.strygonia.com";
 
@@ -1490,6 +1489,7 @@ const STICKY_ORDER_PAGES = new Set<string>(["home", "blackbox", "examples", "spe
 
 const PATHS: Record<Page, string> = {
   home: "/",
+  notfound: "/404",
   blackbox: "/products/blackbox",
   specs: "/specs",
   examples: "/examples",
@@ -1505,6 +1505,7 @@ const PATHS: Record<Page, string> = {
 };
 
 const META: Record<Page, [title: string, description: string]> = {
+  notfound: ["Page not found | Strygonia", "There's nothing at this address. Head back to the Strygonia homepage, or see BlackBox, the hardware flight recorder."],
   home: ["Strygonia | Bench Instruments for Embedded Engineers", "Strygonia builds precision bench instruments for hardware engineers. BlackBox is a hardware flight recorder that captures voltage, current, and serial data so you can rewind to the moment your board failed."],
   blackbox: ["BlackBox | Hardware Flight Recorder | Strygonia", "BlackBox clips onto your breadboard, Raspberry Pi, or PCB and continuously records voltage, current, UART, resets, and GPIO. When your board faults, scrub back through the timeline. $199."],
   specs: ["BlackBox Specifications | Strygonia", "BlackBox specifications: two rails and an aux input sampled 20,000 times a second, current to 0.25 mA, two serial inputs up to 3 Mbaud, four pins timed to the microsecond, and about 40 hours of history on microSD."],
@@ -1523,7 +1524,7 @@ const META: Record<Page, [title: string, description: string]> = {
 const pageFromPath = (path: string): Page => {
   const clean = path.toLowerCase().replace(/\/+$/, "") || "/";
   if (clean === "/reserve" || clean === "/order") return "purchase"; // old name, and the short link for ads
-  return (Object.keys(PATHS) as Page[]).find((p) => PATHS[p] === clean) ?? "home";
+  return (Object.keys(PATHS) as Page[]).find((p) => PATHS[p] === clean) ?? "notfound";
 };
 
 export default function App() {
@@ -1548,7 +1549,8 @@ export default function App() {
 
   useEffect(() => {
     const path = PATHS[page];
-    if (window.location.pathname !== path) {
+    // A not-found page keeps the address that was typed, so the visitor can see what went wrong.
+    if (page !== "notfound" && window.location.pathname !== path) {
       // Same page under a different spelling (trailing slash, unknown path) is a fix-up, not a navigation.
       const fixUp = pageFromPath(window.location.pathname) === page;
       // A fix-up keeps ?utm_source=… and #hash so ad attribution survives.
@@ -1687,6 +1689,8 @@ export default function App() {
         <DownloadsPage onHome={goHome} onReserve={() => buyBlackBox()} />
       ) : page === "careers" ? (
         <CareersPage onHome={goHome} />
+      ) : page === "notfound" ? (
+        <NotFoundPage onHome={goHome} onBlackBox={() => goProduct("blackbox")} />
       ) : page in PRODUCTS ? (
         <ProductDescriptionPage
           product={PRODUCTS[page as ProductId]}
