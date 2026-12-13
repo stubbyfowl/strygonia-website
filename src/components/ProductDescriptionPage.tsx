@@ -204,10 +204,34 @@ const GALLERY_SHOTS = [
   },
 ];
 
+// Real photos, so the renders below have something real to stand next to.
+const PHOTOS = [
+  ["board-top", "The real BlackBox Rev C, top side, held in a helping hand"],
+  ["board-bench", "The real BlackBox Rev C on our soldering bench"],
+];
+
 function BlackBoxGallery() {
   return (
     <section className="relative py-28 px-6" style={{ background: "var(--ark-bg)" }}>
       <div className="max-w-6xl mx-auto">
+        <SectionHead title="The real board" />
+        <div className="grid gap-6 md:grid-cols-2 mb-20">
+          {PHOTOS.map(([name, alt]) => (
+            <img
+              key={name}
+              src={`/photos/${name}-1200.webp`}
+              srcSet={`/photos/${name}-640.webp 640w, /photos/${name}-1200.webp 1200w`}
+              sizes="(min-width: 768px) 560px, 92vw"
+              width={1200}
+              height={1500}
+              alt={alt}
+              loading="lazy"
+              className="block w-full h-auto rounded-lg"
+              style={{ border: "1px solid var(--ark-line)" }}
+            />
+          ))}
+        </div>
+
         <SectionHead title="Product renders" />
 
         <div className="grid gap-6 md:grid-cols-2">

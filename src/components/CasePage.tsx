@@ -36,6 +36,14 @@ const SPECS = [
   ["Made", "3D printed to order by Strygonia"],
 ];
 
+// Real photos of a Stealth Black case. The renders in GALLERY follow the colour picker.
+const PHOTOS: [name: string, caption: string][] = [
+  ["case-top", "The Strygonia logo and the four LED windows."],
+  ["case-ports", "The target cable and the power terminal."],
+  ["case-usb", "USB-C and microSD."],
+  ["case-bottom", "BLACKBOX underneath, and the four screws."],
+];
+
 const GALLERY: [view: string, caption: string][] = [
   ["exploded", "What's inside: lid, board and base."],
   ["front-left", "The power terminal and target-cable openings."],
@@ -174,6 +182,30 @@ export function CasePage({
                 The script that builds the case also checks it against BlackBox's 3D model. Nothing on the board touches the case, and every connector and LED has a clear path out.
               </p>
             </Panel>
+          </div>
+        </section>
+
+        <section className="relative py-24 px-6" style={{ background: "var(--ark-bg-2)" }}>
+          <div className="max-w-6xl mx-auto">
+            <SectionHead title="The real case, in Stealth Black" />
+            <div className="grid gap-6 md:grid-cols-2">
+              {PHOTOS.map(([name, caption]) => (
+                <figure key={name}>
+                  <img
+                    src={`/photos/${name}-1200.webp`}
+                    srcSet={`/photos/${name}-640.webp 640w, /photos/${name}-1200.webp 1200w`}
+                    sizes="(min-width: 768px) 560px, 92vw"
+                    width={1200}
+                    height={900}
+                    alt={`The real BlackBox Case in Stealth Black. ${caption}`}
+                    loading="lazy"
+                    className="block w-full h-auto rounded-lg"
+                    style={{ border: "1px solid var(--ark-line)" }}
+                  />
+                  <figcaption className="mt-3" style={{ fontFamily: BODY, fontSize: "0.85rem", color: "var(--ark-muted)" }}>{caption}</figcaption>
+                </figure>
+              ))}
+            </div>
           </div>
         </section>
 

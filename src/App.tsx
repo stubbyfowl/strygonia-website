@@ -360,18 +360,18 @@ function ProductRow({
         </div>
       </div>
 
-      {/* The real board, photographed (cut out of our own footage), out of its box. */}
+      {/* The real board, photographed on our bench. */}
       <div className={flip ? "lg:order-1 lg:-mr-10" : "lg:-ml-10 lg:mt-4"}>
         <img
-          src="/footage/board-real-1100.webp"
-          srcSet="/footage/board-real-640.webp 640w, /footage/board-real-1100.webp 1100w"
-          sizes="(min-width: 1024px) 40vw, 90vw"
-          width={1100}
-          height={1182}
+          src="/photos/board-top-1200.webp"
+          srcSet="/photos/board-top-640.webp 640w, /photos/board-top-1200.webp 1200w"
+          sizes="(min-width: 1024px) 460px, 90vw"
+          width={1200}
+          height={1500}
           loading="lazy"
-          alt="The real BlackBox Rev C board"
-          className="block w-full max-w-[520px] mx-auto h-auto"
-          style={{ filter: "drop-shadow(0 30px 50px rgba(0,0,0,0.65))" }}
+          alt="The real BlackBox Rev C board, held in a helping hand on our bench"
+          className="block w-full max-w-[460px] mx-auto h-auto rounded-lg"
+          style={{ border: "1px solid var(--ark-line)", boxShadow: "0 30px 60px rgba(0,0,0,0.55)" }}
         />
       </div>
     </div>
