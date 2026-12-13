@@ -197,7 +197,9 @@ function CheckoutForm({ qty, totalCents, canShip, onAddress }: { qty: Qty; total
             emailRequired: true,
             shippingAddressRequired: true,
             allowedShippingCountries: WALLET_COUNTRIES,
-            paymentMethods: { applePay: "auto", googlePay: "auto", link: "auto", amazonPay: "never", paypal: "never", klarna: "never" },
+            // "always": Apple Pay also shows in Chrome, Edge and Firefox (Stripe only allows that with "always"),
+            // and both show before the buyer has set them up, with a sign-in step in the sheet.
+            paymentMethods: { applePay: "always", googlePay: "always", link: "auto", amazonPay: "never", paypal: "never", klarna: "never" },
           }}
           onReady={(e) => setExpress(!!e.availablePaymentMethods && Object.values(e.availablePaymentMethods).some(Boolean))}
           onClick={(e) => {
