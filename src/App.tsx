@@ -612,7 +612,8 @@ function CreditField({ store }: { store: ReturnType<typeof useStoreCredit> }) {
       </p>
     );
   }
-  if (!open) {
+  // A code from an email link that's expired or used up opens the field, so its error shows.
+  if (!open && !store.error) {
     return (
       <button type="button" onClick={() => setOpen(true)} className="ark-focus mt-1 mb-1" style={{ fontFamily: BODY, fontSize: "0.9rem", color: "var(--ark-signal)", textDecoration: "underline", textUnderlineOffset: "2px", background: "none", border: "none", padding: 0, cursor: "pointer" }}>
         Have a store credit code?
