@@ -88,9 +88,35 @@ Strygonia LLC, ${esc(process.env.BUSINESS_ADDRESS)}
   };
 }
 
+async function send(mail, key) {
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": key },
+    body: JSON.stringify(mail),
+  });
+  if (!r.ok) throw new Error(`Resend ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  return (await r.json()).id;
+}
+
+/* ?test=<token>: one sample reminder to our own inbox, to check sending works. It never goes to
+   anyone else, and the token can only be made with the Stripe secret key. */
+async function sendTest(req, res, now) {
+  if (req.query.test !== unsubscribeToken(`test:${CONTACT}`)) return res.status(401).end();
+  if (!process.env.RESEND_API_KEY || !process.env.BUSINESS_ADDRESS) return res.status(200).json({ sent: false, error: "RESEND_API_KEY or BUSINESS_ADDRESS isn't set." });
+  const sample = { id: "test", code: "THANKS-TEST-MAIL", active: true, expires_at: now + CREDIT_DAYS * DAY, metadata: { email: CONTACT, name: "Sidak", remaining_cents: "2000" } };
+  const mail = reminderEmail(sample);
+  try {
+    const id = await send({ ...mail, subject: `[Test] ${mail.subject}` }, `credit-reminder-test-${now}`);
+    return res.status(200).json({ sent: true, to: CONTACT, id });
+  } catch (err) {
+    return res.status(200).json({ sent: false, error: err.message });
+  }
+}
+
 export default async function handler(req, res) {
-  if (process.env.CRON_SECRET && req.headers.authorization !== `Bearer ${process.env.CRON_SECRET}`) return res.status(401).end();
+  if (process.env.CRON_SECRET && req.headers.authorization !== `Bearer ${process.env.CRON_SECRET}` && !req.query?.test) return res.status(401).end();
   const now = Math.floor(Date.now() / 1000);
+  if (req.query?.test) return sendTest(req, res, now);
   const report = { caughtUp: 0, sent: 0, skipped: 0, errors: [] };
 
   // 1. Orders from the last month the thank-you page never finalized.
@@ -117,12 +143,7 @@ export default async function handler(req, res) {
     }
     try {
       if (!(await optedOut(promo.metadata.email))) {
-        const r = await fetch("https://api.resend.com/emails", {
-          method: "POST",
-          headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": `credit-reminder-${promo.id}` },
-          body: JSON.stringify(reminderEmail(promo)),
-        });
-        if (!r.ok) throw new Error(`Resend ${r.status}: ${(await r.text()).slice(0, 200)}`);
+        await send(reminderEmail(promo), `credit-reminder-${promo.id}`);
         report.sent++;
       }
       await markReminded(promo);
