@@ -106,6 +106,7 @@ export default async function handler(req, res) {
 
   // 2. Reminders.
   const canSend = process.env.RESEND_API_KEY && process.env.BUSINESS_ADDRESS;
+  report.emailReady = Boolean(canSend); // yes/no only, never the values
   for (const promo of await activeCredits()) {
     const { usable } = view(promo);
     const orderedAt = Number(promo.metadata.ordered_at ?? 0);
