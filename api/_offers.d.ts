@@ -6,3 +6,4 @@ export const CASE_WITH_BLACKBOX: number;
 export function itemsTotal(qty: Qty): number;
 export function bundleDiscount(qty: Qty): number;
 export function freeShipping(qty: Qty, address: { country: string; postal_code?: string } | null | undefined): boolean;
+export function creditOff(creditCents: number, itemsAfterDiscount: number): number;

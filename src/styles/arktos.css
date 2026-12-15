@@ -317,6 +317,18 @@ html.a11y-mode .ark-chrome { display: none !important; }
   background: linear-gradient(90deg, transparent, rgba(96,165,250,0.9), transparent);
 }
 
+/* Thank-you gift card: one soft sweep of light across it as it arrives. */
+.ark-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(240, 233, 220, 0.16) 50%, transparent 65%);
+  transform: translateX(-100%);
+  animation: ark-sheen 1.6s cubic-bezier(0.4, 0, 0.2, 1) 1.1s both;
+}
+@keyframes ark-sheen { to { transform: translateX(100%); } }
+
 /* Not-found page: the trace draws in, then the fault and the log lines appear. */
 .ark-trace { animation: ark-trace 1.4s cubic-bezier(0.4, 0, 0.2, 1) 0.3s both; }
 @keyframes ark-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

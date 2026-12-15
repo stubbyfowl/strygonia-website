@@ -103,8 +103,17 @@ assert.equal(priceCart({ blackbox: 1, "case-black": 2 }, us).amount, 19900 + 100
 assert.equal(priceCart({ blackbox: 2, "case-black": 2 }, us).amount, 2 * 19900 + 2 * 1000);
 assert.equal(priceCart({ "case-black": 1 }, us).amount, 2500 + 840);
 // Biggest cart abroad: 80 oz of items splits into two 44 oz packages (48 oz row); the case discount still applies.
-assert.deepEqual(priceCart({ blackbox: 10, "case-black": 20 }, { country: "CA" }), { items: 249000, discount: 15000, shipping: 7700, postage: 7700, service: "USPS First-Class Package International, price group 1, 2 packages", amount: 249000 - 15000 + 7700 });
+assert.deepEqual(priceCart({ blackbox: 10, "case-black": 20 }, { country: "CA" }), { items: 249000, discount: 15000, credit: 0, shipping: 7700, postage: 7700, service: "USPS First-Class Package International, price group 1, 2 packages", amount: 249000 - 15000 + 7700 });
 assert.equal(describeOrder({ product: "blackbox", blackbox_qty: "1", case_black_qty: "1", shipping_cents: "0", postage_cents: "1005", discount_cents: "1500" }, [4]), "BlackBox: Founder's Edition (#4 of 10) + BlackBox Case + Case with BlackBox (-$15.00) + Free US shipping");
 assert.equal(describeOrder({ product: "case", blackbox_qty: "0", case_black_qty: "1", shipping_cents: "840" }), "BlackBox Case + Shipping ($8.40)");
 
-console.log("founders labelling + cart parsing + shipping: all checks passed");
+// Store credit comes off the items (after the case discount), never shipping, and never below zero.
+assert.equal(priceCart({ blackbox: 1 }, us, 2000).amount, 19900 - 2000);
+assert.equal(priceCart({ blackbox: 1, "case-black": 1 }, us, 2000).amount, 19900 + 1000 - 2000);
+assert.equal(priceCart({ "case-black": 1 }, us, 2000).amount, 2500 - 2000 + 840);
+assert.deepEqual([priceCart({ "case-black": 1 }, us, 9999).credit, priceCart({ "case-black": 1 }, us, 9999).amount], [2500, 840]);
+assert.equal(priceCart({ blackbox: 1 }, us, -500).credit, 0);
+assert.equal(priceCart({ blackbox: 1 }, us, "junk").credit, 0);
+assert.match(describeOrder({ product: "blackbox", blackbox_qty: "1", credit_applied_code: "THANKS-ABCD-EFGH", credit_applied_cents: "2000" }), /Store credit THANKS-ABCD-EFGH \(-\$20\.00\)/);
+
+console.log("founders labelling + cart parsing + shipping + store credit: all checks passed");

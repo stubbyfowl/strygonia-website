@@ -22,6 +22,11 @@ export function bundleDiscount(qty) {
   return paired * (PRICES["case-black"] - CASE_WITH_BLACKBOX);
 }
 
+/* Store credit comes off the items (after the case discount), never shipping. */
+export function creditOff(creditCents, itemsAfterDiscount) {
+  return Math.max(0, Math.min(Math.floor(Number(creditCents) || 0), itemsAfterDiscount));
+}
+
 export function freeShipping(qty, address) {
   const country = String(address?.country ?? "").trim().toUpperCase();
   return FREE_US_SHIPPING_WITH_BLACKBOX && (qty.blackbox ?? 0) > 0 && DOMESTIC.has(country);

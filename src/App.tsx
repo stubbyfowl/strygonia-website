@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { CookieBanner } from "@/components/CookieBanner";
 import { NotFoundPage } from "@/components/NotFoundPage";
+import { ThankYouPage } from "@/components/ThankYouPage";
 import { DeviceMockup } from "@/components/DeviceMockup";
 import { LazyExploded } from "@/components/Lazy3D";
 import { ScopeScene } from "@/components/ScopeScene";
@@ -55,7 +56,8 @@ import { cart, useCart } from "@/lib/cart";
 import type { ShipTo } from "@/components/Checkout";
 import { CASE_WITH_BLACKBOX_PRICE, CATALOG, FREE_US_SHIPPING, MAX_QTY, usd, type Sku } from "@/constants/catalog";
 import { DOMESTIC, quoteShipping } from "../api/_shipping.js";
-import { freeShipping } from "../api/_offers.js";
+import { creditOff, freeShipping } from "../api/_offers.js";
+import { creditDate, money as cents, useStoreCredit, type Credit } from "@/lib/credit";
 
 const { sidakProfile } = images;
 
@@ -456,65 +458,6 @@ const FORM_LABEL_STYLE: React.CSSProperties = { fontFamily: BODY, fontSize: "0.7
 const FORM_FIELD_CLASS = "ark-focus w-full rounded-lg px-4 py-3 outline-none border";
 const FORM_FIELD_STYLE: React.CSSProperties = { background: "rgba(255,255,255,0.04)", borderColor: "var(--ark-line)", color: "var(--ark-ink)", fontFamily: BODY };
 
-const listNumbers = (ns: number[]) => {
-  const tags = ns.map((n) => `#${n}`);
-  return tags.length < 2 ? tags.join("") : `${tags.slice(0, -1).join(", ")} and ${tags[tags.length - 1]}`;
-};
-
-function OrderConfirmation({ id, status }: { id: string; status: string }) {
-  const [label, setLabel] = useState<{ numbers?: number[]; blackbox?: number; cases?: number; cap?: number } | null>(null);
-  const paid = status === "succeeded";
-  const processing = status === "processing";
-
-  useEffect(() => {
-    if (paid || processing) cart.clear();
-    if (!paid) return;
-    fetch("/api/finalize-order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paymentIntent: id }) })
-      .then((r) => (r.ok ? r.json() : null))
-      .then(setLabel, () => {});
-  }, [id, paid, processing]);
-
-  const heading = paid ? "Order confirmed" : processing ? "Payment processing" : "Payment didn't go through";
-  const body = paid
-    ? "Thank you. Your payment went through, and we'll be in touch about shipping."
-    : processing
-      ? "Your payment is processing. We'll confirm your order as soon as it clears."
-      : "Your payment didn't go through, and you haven't been charged. Your cart is still here, so you can try again.";
-  const numbers = label?.numbers ?? [];
-  const standard = Math.max(0, (label?.blackbox ?? 0) - numbers.length);
-  const cases = label?.cases ?? 0;
-
-  return (
-    <Panel className="p-7">
-      {paid && <ChromeMark className="w-24 aspect-[604/412] mb-5" />}
-      <h2 style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: "1.6rem", color: "var(--ark-ink)", marginBottom: "0.8rem" }}>{heading}</h2>
-      <p style={{ fontFamily: BODY, fontSize: "0.98rem", color: "var(--ark-ink-dim)", lineHeight: 1.7 }}>{body}</p>
-      {numbers.length > 0 && (
-        <p className="mt-5 inline-flex items-center rounded-full px-4 py-2" style={{ fontFamily: BODY, fontWeight: 600, fontSize: "0.95rem", color: "var(--ark-signal)", background: "var(--ark-signal-soft)", border: "1px solid var(--ark-signal-glow)" }}>
-          You're Founder's Edition {listNumbers(numbers)} of {label?.cap ?? 10}.
-        </p>
-      )}
-      {standard > 0 && (
-        <p className="mt-4" style={{ fontFamily: BODY, fontSize: "0.95rem", color: "var(--ark-ink)", lineHeight: 1.6 }}>
-          {numbers.length > 0
-            ? `The other ${standard === 1 ? "BlackBox is a" : `${standard} BlackBoxes are`} standard edition: that order used up the last Founder's Edition units.`
-            : `${standard === 1 ? "Your BlackBox is a" : `Your ${standard} BlackBoxes are`} standard edition. All 10 Founder's Edition units were already claimed.`}
-        </p>
-      )}
-      {cases > 0 && (
-        <p className="mt-4" style={{ fontFamily: BODY, fontSize: "0.9rem", color: "var(--ark-ink-dim)", lineHeight: 1.6 }}>
-          {cases === 1 ? "Your case is" : "Your cases are"} 3D printed to order, so allow a few extra days.
-        </p>
-      )}
-      {paid || processing ? (
-        <p className="mt-5" style={{ fontFamily: BODY, fontSize: "0.85rem", color: "var(--ark-muted)" }}>Questions about your order? Email <a href={`mailto:${STRYGONIA_EMAIL}`} className="ark-focus" style={{ color: "var(--ark-signal)" }}>{STRYGONIA_EMAIL}</a>.</p>
-      ) : (
-        <Button size="lg" className="mt-6" onClick={() => { window.location.href = PATHS.purchase; }}>Try again <ArrowRight size={14} /></Button>
-      )}
-    </Panel>
-  );
-}
-
 const ICON_BTN: React.CSSProperties = { border: "1px solid var(--ark-line)", background: "transparent", color: "var(--ark-ink)", cursor: "pointer" };
 
 function QtyStepper({ sku, qty }: { sku: Sku; qty: number }) {
@@ -568,9 +511,9 @@ const IN_THE_BOX = ["BlackBox, Rev C", "Colour-coded harness", "USB-C cable", "F
 
 /* `shipping`: cents, 0 when free, undefined until there's an address to price, null if we can't
    ship there. `postage`: what the label costs us, once known, so free shipping has a number. */
-function OrderSummary({ shipping, postage }: { shipping: number | null | undefined; postage: number | undefined }) {
+function OrderSummary({ shipping, postage, store, creditCents }: { shipping: number | null | undefined; postage: number | undefined; store: ReturnType<typeof useStoreCredit>; creditCents: number }) {
   const { lines, subtotal, discount, has } = useCart();
-  const total = useTween(Math.round((subtotal - discount) * 100) + (shipping ?? 0));
+  const total = useTween(Math.round((subtotal - discount) * 100) - creditCents + (shipping ?? 0));
   const freeShip = shipping === 0;
   const saved = Math.round(discount * 100) + (freeShip && postage ? postage : 0);
   const row = (label: string, value: string, accent = false) => (
@@ -619,6 +562,8 @@ function OrderSummary({ shipping, postage }: { shipping: number | null | undefin
       <div className="relative px-6 pt-4">
         {row("Subtotal", usd(subtotal))}
         {discount > 0 && row("Case with BlackBox", `-${usd(discount)}`, true)}
+        {creditCents > 0 && row("Store credit", `-${money(creditCents)}`, true)}
+        <CreditField store={store} />
         {row("Shipping", shipping === undefined ? "Enter your address" : shipping === null ? "Not available" : freeShip ? "Free" : money(shipping), freeShip)}
       </div>
 
@@ -651,6 +596,46 @@ function OrderSummary({ shipping, postage }: { shipping: number | null | undefin
         </div>
       )}
     </div>
+  );
+}
+
+/* Store credit: applied by itself when it's saved on this device or comes from the reminder
+   email's link; otherwise the buyer can type a code in. */
+function CreditField({ store }: { store: ReturnType<typeof useStoreCredit> }) {
+  const [open, setOpen] = useState(false);
+  const [code, setCode] = useState("");
+  if (store.credit) {
+    return (
+      <p className="pt-1 pb-1" style={{ fontFamily: BODY, fontSize: "0.85rem", color: "var(--ark-muted)" }}>
+        {store.credit.code}: {cents(store.credit.cents)} available until {creditDate(store.credit.expiresAt)}.{" "}
+        <button type="button" onClick={store.remove} className="ark-focus" style={{ color: "var(--ark-signal)", textDecoration: "underline", textUnderlineOffset: "2px", background: "none", border: "none", padding: 0, cursor: "pointer" }}>Remove</button>
+      </p>
+    );
+  }
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="ark-focus mt-1 mb-1" style={{ fontFamily: BODY, fontSize: "0.9rem", color: "var(--ark-signal)", textDecoration: "underline", textUnderlineOffset: "2px", background: "none", border: "none", padding: 0, cursor: "pointer" }}>
+        Have a store credit code?
+      </button>
+    );
+  }
+  return (
+    <form className="mt-2 mb-1" onSubmit={(e) => { e.preventDefault(); store.apply(code); }}>
+      <label htmlFor="credit-code" className="sr-only">Store credit code</label>
+      <div className="flex gap-2">
+        <input id="credit-code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="THANKS-XXXX-XXXX" autoComplete="off" spellCheck={false} className={FORM_FIELD_CLASS} style={{ ...FORM_FIELD_STYLE, paddingTop: "0.6rem", paddingBottom: "0.6rem", letterSpacing: "0.06em" }} />
+        <Button type="submit" size="sm" disabled={store.busy || !code.trim()}>{store.busy ? "Checking..." : "Apply"}</Button>
+      </div>
+      {store.error && <p role="alert" className="mt-2" style={{ fontFamily: BODY, fontSize: "0.85rem", color: "#fca5a5" }}>{store.error}</p>}
+    </form>
+  );
+}
+
+function CreditReady({ credit }: { credit: Credit }) {
+  return (
+    <p className="mb-5 rounded-xl px-4 py-3" style={{ fontFamily: BODY, fontSize: "0.95rem", color: "#f0e9dc", background: "radial-gradient(120% 120% at 20% 0%, #2d5389, #13253f 70%)", border: "1px solid rgba(240,233,220,0.2)" }}>
+      Your {cents(credit.cents)} store credit is ready. Add something, and it comes off at checkout (use it by {creditDate(credit.expiresAt)}).
+    </p>
   );
 }
 
@@ -713,12 +698,9 @@ function PurchasePage({ onHome, onCase }: { onHome: () => void; onCase: () => vo
       : quoteShipping(qty, shipTo)?.cents ?? null;
   // What the label costs us, once there's a ZIP to price it (so "free" has a number).
   const postage = shipTo && (!DOMESTIC.has(shipTo.country) || /^\d{5}/.test(shipTo.postal_code.trim())) ? quoteShipping(qty, shipTo)?.cents : undefined;
-  // Stripe redirects back here after payment with ?payment_intent=…&redirect_status=…
-  const [returned] = useState(() => {
-    const q = new URLSearchParams(window.location.search);
-    const id = q.get("payment_intent");
-    return id ? { id, status: q.get("redirect_status") ?? "" } : null;
-  });
+  const store = useStoreCredit();
+  const itemsCents = Math.round((subtotal - discount) * 100);
+  const creditCents = store.credit ? creditOff(store.credit.cents, itemsCents) : 0;
   const [nuke, setNuke] = useState(false);
 
   useEffect(() => {
@@ -738,12 +720,7 @@ function PurchasePage({ onHome, onCase }: { onHome: () => void; onCase: () => vo
   return (
     <main className="ark-screen relative min-h-screen px-6 pt-36 lg:pt-44 pb-24" style={{ background: "var(--ark-bg)" }}>
       <div className="max-w-6xl mx-auto">
-        {returned ? (
-          <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-10 items-start">
-            <h1 className="ark-title">Your order</h1>
-            <OrderConfirmation id={returned.id} status={returned.status} />
-          </div>
-        ) : count ? (
+        {count ? (
           <>
             <h1 className="ark-title">Almost yours.</h1>
             <p style={{ fontFamily: BODY, fontSize: "1.1rem", color: "var(--ark-ink-dim)", lineHeight: 1.7, maxWidth: "36rem" }}>
@@ -752,7 +729,7 @@ function PurchasePage({ onHome, onCase }: { onHome: () => void; onCase: () => vo
             {/* Phones read top to bottom: summary, the case offer, checkout, then the Founder's Edition. */}
             <div className="mt-10 grid lg:grid-cols-[1fr_1.08fr] gap-6 lg:gap-x-12 items-start">
               <div className="lg:col-start-1 lg:row-start-1">
-                <OrderSummary shipping={shipping} postage={postage} />
+                <OrderSummary shipping={shipping} postage={postage} store={store} creditCents={creditCents} />
               </div>
               {(has("blackbox") && !hasCase) || hasCase ? (
                 <div className="lg:col-start-1 lg:row-start-2">
@@ -767,7 +744,7 @@ function PurchasePage({ onHome, onCase }: { onHome: () => void; onCase: () => vo
               <div className="lg:col-start-2 lg:row-start-1 lg:row-span-3">
                 <Panel className="ark-checkout relative overflow-hidden p-6 sm:p-8">
                   <Suspense fallback={<p className="py-16 text-center" style={{ fontFamily: BODY, color: "var(--ark-muted)" }}>Loading secure checkout...</p>}>
-                    <Checkout qty={qty} totalCents={Math.round((subtotal - discount) * 100) + (shipping ?? 0)} canShip={shipping !== null} onAddress={setShipTo} />
+                    <Checkout qty={qty} totalCents={itemsCents - creditCents + (shipping ?? 0)} credit={store.credit && creditCents ? { code: store.credit.code, cents: creditCents } : null} canShip={shipping !== null} onAddress={setShipTo} />
                   </Suspense>
                   <div className="mt-6 flex justify-center">
                     {/* Stripe's official badge, from stripe.com/newsroom/brand-assets */}
@@ -787,6 +764,7 @@ function PurchasePage({ onHome, onCase }: { onHome: () => void; onCase: () => vo
             <h1 className="ark-title">Order</h1>
             <p style={{ fontFamily: BODY, fontSize: "1.05rem", color: "var(--ark-ink-dim)", lineHeight: 1.8, maxWidth: "36rem" }}>Your cart is empty. Add something to get started.</p>
             <div className="mt-8 max-w-xl">
+              {store.credit && <CreditReady credit={store.credit} />}
               <EmptyCart onCase={onCase} />
             </div>
           </>
@@ -1360,6 +1338,7 @@ function LegalPage({ type, onHome, a11y, onToggleA11y }: { type: "privacy" | "te
         : [
         { title: "Use of the site", body: "This site describes Strygonia products and lets you buy them. Specifications and features can change between hardware revisions." },
         { title: "Orders and payment", body: `Prices are in US dollars. Orders with a BlackBox ship free within the US. Other orders, and orders to other countries, pay USPS postage from Phoenix, Arizona, worked out from your address at checkout. The BlackBox Case is $25 on its own, or $10 when ordered with a BlackBox (one case per BlackBox). Payments are processed by Stripe: your card details go straight to Stripe, and we never see or store them. Your order is placed once your payment goes through, and we'll be in touch about shipping.` },
+        { title: "Store credit", body: "Every paid order comes with $20 of store credit as a thank-you, except an order that itself used store credit. It's free and promotional: it has no cash value, can't be exchanged for cash or refunded, and isn't a gift card. It comes off the items in a later order on strygonia.com, not shipping, and whatever isn't used stays on the code until it expires. It expires at the end of the 30th day after your order (Arizona time), and the date is shown with your code. We may cancel credit from an order that's refunded or charged back, or credit used fraudulently." },
         { title: "Founder's Edition", body: "The first 10 BlackBox units paid for are the Founder's Edition, numbered in the order payments go through. Every unit after that is the standard edition at the same price. BlackBox Case orders don't count toward the 10." },
         { title: "Returns", body: "All sales are final. If your order arrives damaged, or we sent the wrong item, we'll repair or replace it. The full Return Policy is at strygonia.com/returns." },
         { title: "Software and firmware", body: "The BlackBox Desktop App and BlackBox firmware are free to download at strygonia.com/downloads. Firmware marked beta is still being tested on real boards." },
@@ -1480,7 +1459,7 @@ function Footer({
 }
 
 /* ── Root ─────────────────────────────────────────────────────────── */
-type Page = "home" | "notfound" | "purchase" | "case" | "contact" | "examples" | "specs" | "downloads" | "careers" | "privacy" | "terms" | "accessibility" | "returns" | ProductId;
+type Page = "home" | "notfound" | "thanks" | "purchase" | "case" | "contact" | "examples" | "specs" | "downloads" | "careers" | "privacy" | "terms" | "accessibility" | "returns" | ProductId;
 
 const SITE = "https://www.strygonia.com";
 
@@ -1490,6 +1469,7 @@ const STICKY_ORDER_PAGES = new Set<string>(["home", "blackbox", "examples", "spe
 const PATHS: Record<Page, string> = {
   home: "/",
   notfound: "/404",
+  thanks: "/thank-you",
   blackbox: "/products/blackbox",
   specs: "/specs",
   examples: "/examples",
@@ -1505,6 +1485,7 @@ const PATHS: Record<Page, string> = {
 };
 
 const META: Record<Page, [title: string, description: string]> = {
+  thanks: ["Thank you | Strygonia", "Your Strygonia order, your thank-you store credit, and what happens next."],
   notfound: ["Page not found | Strygonia", "There's nothing at this address. Head back to the Strygonia homepage, or see BlackBox, the hardware flight recorder."],
   home: ["Strygonia | Bench Instruments for Embedded Engineers", "Strygonia builds precision bench instruments for hardware engineers. BlackBox is a hardware flight recorder that captures voltage, current, and serial data so you can rewind to the moment your board failed."],
   blackbox: ["BlackBox | Hardware Flight Recorder | Strygonia", "BlackBox clips onto your breadboard, Raspberry Pi, or PCB and continuously records voltage, current, UART, resets, and GPIO. When your board faults, scrub back through the timeline. $199."],
@@ -1524,6 +1505,8 @@ const META: Record<Page, [title: string, description: string]> = {
 const pageFromPath = (path: string): Page => {
   const clean = path.toLowerCase().replace(/\/+$/, "") || "/";
   if (clean === "/reserve" || clean === "/order") return "purchase"; // old name, and the short link for ads
+  // Checkouts started before the thank-you page existed still return to /purchase.
+  if (clean === "/purchase" && new URLSearchParams(window.location.search).has("payment_intent")) return "thanks";
   return (Object.keys(PATHS) as Page[]).find((p) => PATHS[p] === clean) ?? "notfound";
 };
 
@@ -1689,6 +1672,8 @@ export default function App() {
         <DownloadsPage onHome={goHome} onReserve={() => buyBlackBox()} />
       ) : page === "careers" ? (
         <CareersPage onHome={goHome} />
+      ) : page === "thanks" ? (
+        <ThankYouPage onHome={goHome} onShop={goPurchase} />
       ) : page === "notfound" ? (
         <NotFoundPage onHome={goHome} onBlackBox={() => goProduct("blackbox")} />
       ) : page in PRODUCTS ? (

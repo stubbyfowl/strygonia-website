@@ -1,6 +1,6 @@
 import { STRYGONIA_EMAIL } from "@/config/env";
 
-export const PRIVACY_POLICY_LAST_UPDATED = "December 12, 2026";
+export const PRIVACY_POLICY_LAST_UPDATED = "December 14, 2026";
 
 export type PrivacySection = {
   title: string;
@@ -14,8 +14,8 @@ export const PRIVACY_POLICY_SUMMARY = [
   "What personal information do we process? When you visit, use, or navigate our Services, we may process personal information depending on how you interact with us and the Services, the choices you make, and the products and features you use.",
   "Do we process any sensitive personal information? We do not process sensitive personal information.",
   "Do we collect any information from third parties? We do not collect any information from third parties.",
-  "How do we process your information? We process your information to provide, improve, and administer our Services, communicate with you, for security and fraud prevention, and to comply with law. We may also process your information for other purposes with your consent.",
-  "In what situations and with which parties do we share personal information? We share it with the service providers that run parts of this site for us: Stripe for payments, Formspree for forms, and Vercel for hosting and analytics.",
+  "How do we process your information? We process your information to provide, improve, and administer our Services, communicate with you, for security and fraud prevention, and to comply with law. After an order, we use your email address to send you one reminder about the store credit that came with it, before it expires; every reminder has a link to stop them. We may also process your information for other purposes with your consent.",
+  "In what situations and with which parties do we share personal information? We share it with the service providers that run parts of this site for us: Stripe for payments, Formspree for forms, Resend for email, and Vercel for hosting and analytics.",
   "What are your rights? Depending on where you are located geographically, the applicable privacy law may mean you have certain rights regarding your personal information.",
   `How do you exercise your rights? Email us at ${STRYGONIA_EMAIL}.`,
 ];
@@ -31,7 +31,7 @@ Information automatically collected. Some information, such as your Internet Pro
   },
   {
     title: "2. How Do We Process Your Information?",
-    body: `We process your information to provide, improve, and administer our Services, communicate with you, for security and fraud prevention, and to comply with law. We may also process your information for other purposes only with your prior explicit consent. Depending on how you interact with our Services, we may process your personal information to deliver and facilitate delivery of services to the user; respond to user inquiries and offer support; fulfill and manage your orders, payments, returns, and exchanges; enable user-to-user communications where applicable; and save or protect an individual's vital interest when necessary.`,
+    body: `We process your information to provide, improve, and administer our Services, communicate with you, for security and fraud prevention, and to comply with law. After an order, we use your email address to send you one reminder about the store credit that came with it, before it expires; every reminder has a link to stop them. We may also process your information for other purposes only with your prior explicit consent. Depending on how you interact with our Services, we may process your personal information to deliver and facilitate delivery of services to the user; respond to user inquiries and offer support; fulfill and manage your orders, payments, returns, and exchanges; enable user-to-user communications where applicable; and save or protect an individual's vital interest when necessary.`,
   },
   {
     title: "3. What Legal Bases Do We Rely On to Process Your Personal Information?",
@@ -39,7 +39,7 @@ Information automatically collected. Some information, such as your Internet Pro
   },
   {
     title: "4. When and With Whom Do We Share Your Personal Information?",
-    body: `We may need to share your personal information in the following situations: Service Providers: Stripe (payments and fraud prevention), Formspree (delivers our contact and careers forms to our inbox), and Vercel (site hosting and analytics). Business Transfers: in connection with, or during negotiations of, any merger, sale of company assets, financing, or acquisition of all or a portion of our business to another company. Affiliates: with our affiliates, who will be required to honor this Privacy Notice. Business Partners: to offer you certain products, services, or promotions. Other Users: when you share personal information or otherwise interact with public areas of the Services, such personal information may be viewed by all users and may be publicly made available outside the Services.`,
+    body: `We may need to share your personal information in the following situations: Service Providers: Stripe (payments and fraud prevention), Formspree (delivers our contact and careers forms to our inbox), Resend (sends the reminder about your store credit), and Vercel (site hosting and analytics). Business Transfers: in connection with, or during negotiations of, any merger, sale of company assets, financing, or acquisition of all or a portion of our business to another company. Affiliates: with our affiliates, who will be required to honor this Privacy Notice. Business Partners: to offer you certain products, services, or promotions. Other Users: when you share personal information or otherwise interact with public areas of the Services, such personal information may be viewed by all users and may be publicly made available outside the Services.`,
   },
   {
     title: "5. Do We Use Cookies and Other Tracking Technologies?",

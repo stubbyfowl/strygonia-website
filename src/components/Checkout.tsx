@@ -21,7 +21,7 @@ export type ShipTo = { country: string; postal_code: string };
 type Qty = Record<string, number>;
 type Shipping = { name: string; address: { line1: string; line2?: string | null; city: string; state: string; postal_code: string; country: string } };
 
-const RETURN_URL = () => `${window.location.origin}/purchase`;
+const RETURN_URL = () => `${window.location.origin}/thank-you`;
 
 const APPEARANCE: Appearance = {
   theme: "night",
@@ -48,9 +48,10 @@ const APPEARANCE: Appearance = {
 const FONTS = [{ cssSrc: "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" }];
 
 /* What the Apple Pay / Google Pay sheet lists. Cases bought with a BlackBox show at their $10 price,
-   so the lines add up to what the server charges (items less the bundle discount). */
+   and store credit comes off the lines in order, so they add up to what the server charges
+   (items less the bundle discount and the credit). */
 const WALLET_LABEL: Record<string, string> = { blackbox: "BlackBox", "case-black": "BlackBox Case" };
-function walletLines(qty: Qty): LineItem[] {
+function walletLines(qty: Qty, creditCents = 0): LineItem[] {
   let paired = Math.min(qty["case-black"] ?? 0, qty.blackbox ?? 0);
   const lines: LineItem[] = [];
   for (const sku of Object.keys(PRICES)) {
@@ -63,6 +64,12 @@ function walletLines(qty: Qty): LineItem[] {
       paired -= d;
       amount -= d * (PRICES[sku as keyof typeof PRICES] - CASE_WITH_BLACKBOX);
       name += ", with BlackBox";
+    }
+    const off = Math.min(creditCents, amount);
+    if (off > 0) {
+      creditCents -= off;
+      amount -= off;
+      name += `, less ${money(off)} store credit`;
     }
     lines.push({ name, amount });
   }
@@ -81,7 +88,9 @@ const sum = (lines: LineItem[]) => lines.reduce((s, l) => s + l.amount, 0);
 const NO_WALLET = new Set(["VI", "AS", "MP", "FM", "MH", "PW"]);
 const WALLET_COUNTRIES = SHIP_COUNTRIES.filter((c) => !NO_WALLET.has(c));
 
-async function createIntent(qty: Qty, email: string, shipping: Shipping): Promise<{ clientSecret?: string; amount?: number; error?: string }> {
+type StoreCredit = { code: string; cents: number } | null;
+
+async function createIntent(qty: Qty, email: string, shipping: Shipping, credit: StoreCredit): Promise<{ clientSecret?: string; amount?: number; error?: string }> {
   try {
     const r = await fetch("/api/create-payment-intent", {
       method: "POST",
@@ -90,6 +99,7 @@ async function createIntent(qty: Qty, email: string, shipping: Shipping): Promis
         items: Object.entries(qty).filter(([, n]) => n > 0).map(([sku, n]) => ({ sku, qty: n })),
         email,
         shipping: { name: shipping.name, address: { ...shipping.address, line2: shipping.address.line2 || "" } },
+        ...(credit && { credit: credit.code }),
       }),
     });
     return await r.json();
@@ -119,7 +129,7 @@ function Step({ n, title, done, children }: { n: number; title: string; done: bo
   );
 }
 
-function CheckoutForm({ qty, totalCents, canShip, onAddress }: { qty: Qty; totalCents: number; canShip: boolean; onAddress: (to: ShipTo) => void }) {
+function CheckoutForm({ qty, totalCents, credit, canShip, onAddress }: { qty: Qty; totalCents: number; credit: StoreCredit; canShip: boolean; onAddress: (to: ShipTo) => void }) {
   const stripe = useStripe();
   const elements = useElements();
   const [express, setExpress] = useState<boolean | null>(null);
@@ -141,7 +151,7 @@ function CheckoutForm({ qty, totalCents, canShip, onAddress }: { qty: Qty; total
       setBusy(false);
       return setError("Enter your shipping address.");
     }
-    const intent = await createIntent(qty, email.trim(), address.value);
+    const intent = await createIntent(qty, email.trim(), address.value, credit);
     if (!intent.clientSecret) {
       setBusy(false);
       return setError(intent.error || "Couldn't start the payment. Please try again.");
@@ -158,7 +168,7 @@ function CheckoutForm({ qty, totalCents, canShip, onAddress }: { qty: Qty; total
   };
 
   // Wallet path: the sheet collects email and address, we price each address as it changes.
-  const lines = walletLines(qty);
+  const lines = walletLines(qty, credit?.cents ?? 0);
   const onWalletAddress = (e: StripeExpressCheckoutElementShippingAddressChangeEvent) => {
     const rate = walletRate(qty, { country: e.address.country, postal_code: e.address.postal_code ?? "" });
     if (!rate) return e.reject();
@@ -172,7 +182,7 @@ function CheckoutForm({ qty, totalCents, canShip, onAddress }: { qty: Qty; total
     const { error: invalid } = await elements.submit();
     if (invalid) return e.paymentFailed({ reason: "fail" });
     const to = e.shippingAddress;
-    const intent = to && e.billingDetails?.email ? await createIntent(qty, e.billingDetails.email, { name: to.name, address: to.address }) : { error: "We need an email and shipping address." };
+    const intent = to && e.billingDetails?.email ? await createIntent(qty, e.billingDetails.email, { name: to.name, address: to.address }, credit) : { error: "We need an email and shipping address." };
     if (!intent.clientSecret) {
       e.paymentFailed({ reason: "fail" });
       return setError(intent.error || "Couldn't start the payment. Please try again.");
@@ -291,14 +301,14 @@ class CheckoutGuard extends Component<{ children: ReactNode }, { failed: boolean
   }
 }
 
-export function Checkout({ qty, totalCents, canShip, onAddress }: { qty: Qty; totalCents: number; canShip: boolean; onAddress: (to: ShipTo) => void }) {
+export function Checkout({ qty, totalCents, credit, canShip, onAddress }: { qty: Qty; totalCents: number; credit: StoreCredit; canShip: boolean; onAddress: (to: ShipTo) => void }) {
   if (!STRIPE_KEY) {
     return <p style={{ fontFamily: BODY, color: "var(--ark-muted)" }}>Checkout isn't available right now. Email contact@strygonia.com to order.</p>;
   }
   return (
     <CheckoutGuard>
       <Elements stripe={getStripe()} options={{ mode: "payment", amount: totalCents, currency: "usd", appearance: APPEARANCE, fonts: FONTS }}>
-        <CheckoutForm qty={qty} totalCents={totalCents} canShip={canShip} onAddress={onAddress} />
+        <CheckoutForm qty={qty} totalCents={totalCents} credit={credit} canShip={canShip} onAddress={onAddress} />
       </Elements>
     </CheckoutGuard>
   );

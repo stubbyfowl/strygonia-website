@@ -1,20 +1,22 @@
 import { stripe, describeOrder } from "./_founders.js";
 import { quoteShipping } from "./_shipping.js";
-import { PRICES, bundleDiscount, freeShipping, itemsTotal } from "./_offers.js";
+import { PRICES, bundleDiscount, creditOff, freeShipping, itemsTotal } from "./_offers.js";
+import { findCredit } from "./_credit.js";
 
 // The browser only sends which items and how many; it never sets the amount.
 const MAX_QTY = 10;
 
-/* Items, less the case-with-BlackBox discount, plus USPS postage from Phoenix (free in the US
-   with a BlackBox; see _offers.js). Null if we don't ship to the address. `postage` is what
-   the label costs us either way. */
-export function priceCart(qty, address) {
+/* Items, less the case-with-BlackBox discount and any store credit, plus USPS postage from
+   Phoenix (free in the US with a BlackBox; see _offers.js). Null if we don't ship to the
+   address. `postage` is what the label costs us either way. */
+export function priceCart(qty, address, creditCents = 0) {
   const quote = quoteShipping(qty, address);
   if (!quote) return null;
   const items = itemsTotal(qty);
   const discount = bundleDiscount(qty);
+  const credit = creditOff(creditCents, items - discount);
   const shipping = freeShipping(qty, address) ? 0 : quote.cents;
-  return { items, discount, shipping, postage: quote.cents, service: quote.service, amount: items - discount + shipping };
+  return { items, discount, credit, shipping, postage: quote.cents, service: quote.service, amount: items - discount - credit + shipping };
 }
 
 /* Cart from the browser -> { sku: qty }, or null if anything about it is off. */
@@ -44,11 +46,16 @@ export default async function handler(req, res) {
   // Where Stripe sends the receipt, and how we reach the buyer about shipping.
   const email = String(req.body?.email ?? "").trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return res.status(400).json({ error: "Enter a valid email address." });
-  const priced = priceCart(qty, shipping.address);
-  if (!priced) return res.status(400).json({ error: "We can't ship to that address. Check the country and ZIP or postal code, or email contact@strygonia.com." });
+  if (!quoteShipping(qty, shipping.address)) return res.status(400).json({ error: "We can't ship to that address. Check the country and ZIP or postal code, or email contact@strygonia.com." });
 
   try {
-    const { amount, shipping: shippingCents, service, discount, postage } = priced;
+    // Store credit: checked here, taken off the code's balance once the payment goes through (finalize-order).
+    let credit = null;
+    if (req.body?.credit) {
+      credit = await findCredit(req.body.credit);
+      if (!credit?.usable) return res.status(400).json({ error: "That store credit code has expired or been used up. Remove it and try again." });
+    }
+    const { amount, shipping: shippingCents, service, discount, postage, credit: creditCents } = priceCart(qty, shipping.address, credit?.cents ?? 0);
     // product=blackbox marks orders that include a BlackBox (the Founder's count only searches those);
     // case-only orders are product=case. The order is labelled with Founder's numbers once it's paid.
     const metadata = {
@@ -59,6 +66,7 @@ export default async function handler(req, res) {
       shipping_service: service,
       postage_cents: String(postage),
       discount_cents: String(discount),
+      ...(creditCents > 0 && { credit_applied_code: credit.code, credit_applied_cents: String(creditCents) }),
     };
     const params = {
       amount,
