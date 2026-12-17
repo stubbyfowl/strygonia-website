@@ -1077,19 +1077,19 @@ function SpecsPage({ onHome, onReserve }: { onHome: () => void; onReserve: () =>
 
 /* ── Legal ────────────────────────────────────────────────────────── */
 /* ── Downloads ────────────────────────────────────────────────────── */
-const APP_VERSION = "v6";
+const APP_VERSION = "v7";
 const FIRMWARE_VERSION = "1.0.1";
 const FIRMWARE_BETA = true; // set to false once the firmware has passed every bench test (rails, inputs, UARTs, calibration)
-const APP_RELEASE_URL = "https://github.com/stubbyfowl/strygonia-website/releases/download/app-v6";
+const APP_RELEASE_URL = "https://github.com/stubbyfowl/strygonia-website/releases/download/app-v7";
 
 type AppPlatform = "mac-arm64" | "mac-x64" | "windows" | "linux" | "linux-appimage";
 
 const APP_DOWNLOADS: { id: AppPlatform; button: string; name: string; detail: string; file: string; size: string; sha256: string }[] = [
-  { id: "mac-arm64", button: "Download for Mac (Apple silicon)", name: "Mac, Apple silicon", detail: "M1 and newer, macOS 13 or later", file: "BlackBox-App-v6-Mac-Apple-Silicon.dmg", size: "133 MB", sha256: "0c02834cdc5af623606409e9f12966fffa3e0bb65dfbe5e5756db14d903da193" },
-  { id: "mac-x64", button: "Download for Mac (Intel)", name: "Mac, Intel", detail: "macOS 13 or later", file: "BlackBox-App-v6-Mac-Intel.dmg", size: "139 MB", sha256: "2059d5fc4c50d39a197dea185af13137aead9991f1d5ef425ab358896b411c8e" },
-  { id: "windows", button: "Download for Windows", name: "Windows", detail: "Windows 10 and 11, 64-bit", file: "BlackBox-App-v6-Windows.exe", size: "116 MB", sha256: "d9ea2f45ef9fb5f33f2437e6f1daebf983b9fd5cf306a108e147079b2b949cc7" },
-  { id: "linux", button: "Download for Linux (.deb)", name: "Linux, .deb", detail: "Ubuntu, Debian, Mint and Pop!_OS, 64-bit", file: "BlackBox-App-v6-Linux.deb", size: "104 MB", sha256: "6334225b727d1b68db14d00c58cb39ea91890b5791387f9ee5c685d621862c67" },
-  { id: "linux-appimage", button: "Download for Linux (AppImage)", name: "Other Linux", detail: "64-bit AppImage", file: "BlackBox-App-v6-Linux.AppImage", size: "131 MB", sha256: "3d9e4f9d5d7180778ef4b346c7628de07679b1014ea1bc0b1316f5d9addf11d1" },
+  { id: "mac-arm64", button: "Download for Mac (Apple silicon)", name: "Mac, Apple silicon", detail: "M1 and newer, macOS 13 or later", file: "BlackBox-App-v7-Mac-Apple-Silicon.dmg", size: "133 MB", sha256: "520f25cf94fca12a7e16c4456b67738563ab949677e3b85f46cac01a04897cc0" },
+  { id: "mac-x64", button: "Download for Mac (Intel)", name: "Mac, Intel", detail: "macOS 13 or later", file: "BlackBox-App-v7-Mac-Intel.dmg", size: "140 MB", sha256: "f4bc84ee1940365ba61d81e4f9d46039a891f215d5a78f7ac9dac498b97283b3" },
+  { id: "windows", button: "Download for Windows", name: "Windows", detail: "Windows 10 and 11, 64-bit", file: "BlackBox-App-v7-Windows.exe", size: "116 MB", sha256: "1d71942a52f20349d6e78c5a06be46814dad5db49419f7aec8eeabf7fd092757" },
+  { id: "linux", button: "Download for Linux (.deb)", name: "Linux, .deb", detail: "Ubuntu, Debian, Mint and Pop!_OS, 64-bit", file: "BlackBox-App-v7-Linux.deb", size: "104 MB", sha256: "c448ded9d943e9123a3978eb2e692425eb7ed6e66cb12aea78a37da3a90f254b" },
+  { id: "linux-appimage", button: "Download for Linux (AppImage)", name: "Other Linux", detail: "64-bit AppImage", file: "BlackBox-App-v7-Linux.AppImage", size: "131 MB", sha256: "2fe7b306d790b48f580de8d9ba95c0ba7ebf91f24501df4e6c5db7c7ec8a9fa0" },
 ];
 
 const FIRMWARE_FILE = { file: "blackbox-firmware-1.0.1.bin", size: "96 KB", sha256: "9468620b3461ee5e5c89e22a6bcf3210e22acc333787e8604a6a1daf63305fd7" };
@@ -1143,18 +1143,20 @@ function DownloadsPage({ onHome, onReserve }: { onHome: () => void; onReserve: (
   const screenshots = [
     ["1-welcome.png", "Welcome screen", "The welcome screen, where you connect a BlackBox or try the demo"],
     ["2-device.png", "Live device view", "The Device view: live power rails, board current, inputs and the serial console"],
-    ["4-settings-light.png", "Settings, light mode", "Settings in light mode: names, alerts and firmware updates"],
+    ["4-settings.png", "Settings", "Settings: each harness lead named by its wire colour, alerts and firmware updates"],
   ];
 
   const appNotes = [
-    "New in v6: works with real BlackBox boards. Fixes from bringing up the first boards: the app finds BlackBox and connects by itself, and reads its status correctly.",
+    "New in v7: the app looks like this website, with the liquid chrome Strygonia mark, square controls and a dark instrument screen. Settings names each harness lead by its wire colour, and the serial speeds match BlackBox's own auto-baud list.",
+    "Fixes in v7: plugging in a BlackBox while the demo is running now switches to it, and the timeline's first and last times no longer run off the edge.",
+    "Since v6: works with real BlackBox boards. The app finds BlackBox and connects by itself, and reads its status correctly.",
     "Since v5: you choose where recordings are kept. The first time one is saved, BlackBox asks for a folder (Documents is suggested). The Recordings screen shows it, opens it, and can move it.",
     "For Mac (Apple silicon and Intel), Windows, and Linux (.deb and AppImage).",
     "Device view: live power rails, board current, the four inputs, reset and the serial console, with a plain-language \"What happened\" feed.",
     "Rewind pulls the last 1 to 60 minutes off the SD card. Mark this moment drops a marker.",
     "Timeline: every signal on one clock. Jump between events, zoom, scrub, and export to CSV.",
     "Recordings: every rewind is saved to your recordings folder, and a BlackBox SD card opens straight in the app.",
-    "Settings: name your rails and inputs, choose what counts as a problem, update firmware, and pick light or dark.",
+    "Settings: name each lead after what it's wired to, choose what counts as a problem, and update firmware.",
     "Try the demo works without any hardware.",
   ];
   const firmwareNotes = [
@@ -1492,7 +1494,7 @@ const META: Record<Page, [title: string, description: string]> = {
   blackbox: ["BlackBox | Hardware Flight Recorder | Strygonia", "BlackBox clips onto your breadboard, Raspberry Pi, or PCB and continuously records voltage, current, UART, resets, and GPIO. When your board faults, scrub back through the timeline. $199."],
   specs: ["BlackBox Specifications | Strygonia", "BlackBox specifications: two rails and an aux input sampled 20,000 times a second, current to 0.25 mA, two serial inputs up to 3 Mbaud, four pins timed to the microsecond, and about 40 hours of history on microSD."],
   examples: ["Examples: see BlackBox catch real bugs | Strygonia", "Five common ways embedded boards fail, from ESP32 brownouts to I2C hangs: which leads to clip on, what BlackBox records, and the fix. Rewind each recording yourself."],
-  downloads: ["Download the BlackBox Desktop App | Strygonia", "Download the BlackBox Desktop App for Mac, Windows and Linux, plus the latest BlackBox firmware. App v6, with install notes and checksums."],
+  downloads: ["Download the BlackBox Desktop App | Strygonia", "Download the BlackBox Desktop App for Mac, Windows and Linux, plus the latest BlackBox firmware. App v7, with install notes and checksums."],
   contact: ["Contact Strygonia", "Questions about BlackBox, partnership inquiries, or anything else. Email contact@strygonia.com or find us on Instagram."],
   purchase: ["Order BlackBox | Strygonia", "Order BlackBox for $199 with free US shipping. Add the BlackBox Case for $10. The first 10 units are the Founder's Edition."],
   case: ["BlackBox Case | Strygonia", "A snug two-piece case for BlackBox. Every port stays usable, the four LEDs shine through, and it's held together by BlackBox's own mounting holes. $25, or $10 with a BlackBox."],
